@@ -44,7 +44,7 @@ export const APP_VERSION: AppVersion = {
   current: {
     version: '2.16.2',
     buildNumber: 30,
-    releaseDate: '2026-11-27',
+    releaseDate: '2026-11-29',
     changes: [
       'Tocar un aviso de precio, de un SINPE recibido o de seguridad, en la campana o en el teléfono, abre su pantalla; antes solo lo marcaba como leído',
     ],
