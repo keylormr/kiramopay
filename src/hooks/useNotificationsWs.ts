@@ -1,8 +1,19 @@
 import { useEffect, useRef, useCallback } from 'react';
+import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { useAuthStore } from '@/stores/auth.store';
 import { useNotificationStore } from '@/stores/notification.store';
+import { refreshNotifications } from '@/services/dataSync';
 import type { Notification } from '@/types';
 import { resolveWsBaseUrl } from '@/api/baseUrl';
+
+// Un aviso que el servidor manda mientras el socket esta caido se pierde: el
+// servidor lo guarda y lo reparte una sola vez por los sockets abiertos. Con la
+// pantalla apagada o la app en segundo plano el socket muere seguido, asi que
+// la campana vuelve a pedir la lista al reconectar y al volver la app al
+// frente. Este minimo evita pedirla dos veces por el mismo regreso (la
+// visibilidad y el evento nativo llegan juntos).
+export const MINIMO_ENTRE_RECARGAS_MS = 10_000;
 
 interface NotificationWsMessage {
   type: 'notification' | 'auth_ok' | 'auth_error';
@@ -28,8 +39,22 @@ export function useNotificationsWs(options: UseNotificationsWsOptions = {}) {
   // sin identidad, porque auth_error no cerraba nada.
   const authFailedRef = useRef(false);
   const connectRef = useRef<() => void>(() => {});
+  // La primera conexion no recarga: la lista ya se pidio al entrar
+  // (syncAllData). Las siguientes si, porque pudo llegar algo mientras tanto.
+  const yaAutenticoRef = useRef(false);
+  const ultimaRecargaRef = useRef(0);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const addNotification = useNotificationStore((s) => s.addNotification);
+
+  // `siempre`: la reconexion recarga aunque se haya recargado hace poco. Al
+  // volver al frente el socket viejo puede seguir vivo un rato sin servir, y
+  // un aviso de ese rato solo aparece si la reconexion que sigue pide la lista.
+  const recargarLista = useCallback((siempre = false) => {
+    const ahora = Date.now();
+    if (!siempre && ahora - ultimaRecargaRef.current < MINIMO_ENTRE_RECARGAS_MS) return;
+    ultimaRecargaRef.current = ahora;
+    void refreshNotifications().catch(() => {});
+  }, []);
 
   const connect = useCallback(() => {
     const wsBase = resolveWsBaseUrl();
@@ -63,6 +88,9 @@ export function useNotificationsWs(options: UseNotificationsWsOptions = {}) {
 
           if (data.type === 'notification' && data.notification) {
             addNotification(data.notification);
+          } else if (data.type === 'auth_ok') {
+            if (yaAutenticoRef.current) recargarLista(true);
+            yaAutenticoRef.current = true;
           } else if (data.type === 'auth_error') {
             // Un socket rechazado no sirve para nada y el servidor no lo cierra:
             // se cierra aqui y el siguiente intento espera mas. Sigue
@@ -91,7 +119,7 @@ export function useNotificationsWs(options: UseNotificationsWsOptions = {}) {
     } catch {
       // WebSocket creation failed
     }
-  }, [enabled, isAuthenticated, reconnectInterval, authErrorInterval, addNotification]);
+  }, [enabled, isAuthenticated, reconnectInterval, authErrorInterval, addNotification, recargarLista]);
 
   useEffect(() => {
     connectRef.current = connect;
@@ -113,4 +141,38 @@ export function useNotificationsWs(options: UseNotificationsWsOptions = {}) {
       }
     };
   }, [connect, isAuthenticated, enabled]);
+
+  // Al volver la app al frente: recargar la lista y, si el socket murio
+  // mientras no se veia, reconectar ya en vez de esperar el reintento.
+  useEffect(() => {
+    if (!enabled || !isAuthenticated) return;
+
+    const alVolver = () => {
+      recargarLista();
+      if (!wsRef.current) {
+        if (reconnectTimerRef.current) {
+          clearTimeout(reconnectTimerRef.current);
+          reconnectTimerRef.current = null;
+        }
+        connectRef.current();
+      }
+    };
+    const alCambiarVisibilidad = () => {
+      if (document.visibilityState === 'visible') alVolver();
+    };
+    document.addEventListener('visibilitychange', alCambiarVisibilidad);
+
+    // En el telefono, ademas, el evento de la app: no depender solo de que el
+    // WebView avise su visibilidad.
+    const escucha = Capacitor.isNativePlatform()
+      ? App.addListener('appStateChange', ({ isActive }) => {
+          if (isActive) alVolver();
+        })
+      : null;
+
+    return () => {
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad);
+      void escucha?.then((manejador) => manejador.remove()).catch(() => undefined);
+    };
+  }, [enabled, isAuthenticated, recargarLista]);
 }
