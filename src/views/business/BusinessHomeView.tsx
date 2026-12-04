@@ -551,7 +551,8 @@ export const BusinessHomeView: React.FC<Props> = ({ merchant, payments, payments
             {conLightning && cobro ? (
               <PanelLightning key={cobro.id} cobro={cobro} onCobroDesactualizado={() => void releerCobro()} />
             ) : (
-              <div ref={qrRef} className="bg-white p-4 rounded-2xl border border-gray-200">
+              <div ref={qrRef} className="bg-white p-4 rounded-2xl border border-gray-200 [&>svg]:h-auto [&>svg]:w-50">
+                {/* El codigo mide en unidades de espaciado: en una pantalla baja se encoge con la hoja (index.css, .kp-hoja) junto con su margen blanco. */}
                 {code || cobro ? (
                   <QRCodeSVG value={(cobro ?? code)!.qrData} size={200} />
                 ) : (

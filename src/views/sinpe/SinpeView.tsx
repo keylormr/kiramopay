@@ -1174,7 +1174,8 @@ export const SinpeView: React.FC<SinpeViewProps> = ({ initialTab = 'send' }) => 
         title={t('contact_qr_button')}
       >
         <div className="flex flex-col items-center space-y-4 py-2">
-          <div ref={qrContactoRef} className="bg-white p-4 rounded-2xl">
+          {/* El codigo mide en unidades de espaciado: en una pantalla baja se encoge con la hoja (index.css, .kp-hoja) junto con su margen blanco. */}
+          <div ref={qrContactoRef} className="bg-white p-4 rounded-2xl [&>svg]:h-auto [&>svg]:w-55">
             <QRCodeSVG value={myContactQr} size={220} level="M" />
           </div>
           <div className="text-center">
@@ -1374,7 +1375,8 @@ export const SinpeView: React.FC<SinpeViewProps> = ({ initialTab = 'send' }) => 
           /* QR generado: el que paga solo lo escanea. El numero de telefono
              sobra en este riel — el QR ya identifica a quien cobra. */
           <div className="space-y-6 text-center">
-            <div ref={qrSolicitudRef} className="bg-white rounded-2xl p-6 inline-block mx-auto">
+            {/* El codigo mide en unidades de espaciado: en una pantalla baja se encoge con la hoja (index.css, .kp-hoja) junto con su margen blanco. */}
+            <div ref={qrSolicitudRef} className="bg-white rounded-2xl p-6 inline-block mx-auto [&>svg]:h-auto [&>svg]:w-50">
               <QRCodeSVG value={requestQr.qrData} size={200} level="M" />
             </div>
             <div>

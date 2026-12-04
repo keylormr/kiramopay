@@ -31,7 +31,7 @@ interface BottomSheetProps {
  * contenido para que no se corte la sombra del boton principal
  * (`--shadow-primary: 0 8px 20px`: 20 px a los lados, 12 arriba, 28 abajo).
  *
- * Lados y abajo valen lo mismo que el relleno de la hoja (p-6 = 24 px): el
+ * Lados y abajo valen lo mismo que el relleno de la hoja (1.5rem = 24 px): el
  * contenedor llega justo al borde de la hoja y NO mas alla. Pasarse por abajo
  * dejaba al boton principal "visible" para el navegador (dentro del area que se
  * desplaza) con unos pixeles bajo el borde de la pantalla, y al desplazarlo a la
@@ -155,7 +155,11 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({ isOpen, onClose, child
           se encoge hasta caber en lo que queda, desplazandose por dentro.
           Antes el contenido tenia su propio tope (70% del alto) que, sumado al
           asa y al titulo, pasaba el de la hoja (85%): en un telefono chico el
-          final de la hoja, con su boton y su error, quedaba bajo el borde. */}
+          final de la hoja, con su boton y su error, quedaba bajo el borde.
+          El tope de la hoja y el espaciado que se encoge en una pantalla ancha
+          y baja viven en index.css (.kp-hoja). El relleno es fijo (1.5rem, el
+          p-6 de siempre) y no sigue a ese espaciado: HOLGURA_SOMBRA depende de
+          el. */}
       <div
         ref={hojaRef}
         role="dialog"
@@ -163,11 +167,11 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({ isOpen, onClose, child
         tabIndex={-1}
         {...(title ? { 'aria-labelledby': idTitulo } : {})}
         className={`
-          relative flex flex-col w-full max-w-md uv-surface-1 uv-shadow-floating outline-none
-          rounded-t-[2.25rem] sm:rounded-3xl p-6 transform transition-transform duration-300
+          kp-hoja relative flex flex-col w-full max-w-md uv-surface-1 uv-shadow-floating outline-none
+          rounded-t-[2.25rem] sm:rounded-3xl p-[1.5rem] transform transition-transform duration-300
           ${isOpen ? 'translate-y-0 scale-100' : 'translate-y-full sm:translate-y-10 sm:scale-95'}
         `}
-        style={{ maxHeight: `calc(${viewportHeight} * 0.85)`, paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
+        style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
       >
         {/* Drag handle (mobile only) */}
         <div className="shrink-0 w-10 h-1.5 bg-[var(--color-border-strong)] dark:bg-[var(--color-border-strong-dark)] rounded-full mx-auto mb-5 sm:hidden" />

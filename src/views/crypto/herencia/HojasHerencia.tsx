@@ -275,7 +275,8 @@ export function HojaSerHeredero({ abierta, onClose, miLlave }: { abierta: boolea
     <BottomSheet isOpen={abierta} onClose={onClose} title={t('hb_heredero_titulo')}>
       <div className="space-y-4">
         <p className="text-sm uv-text-secondary">{t('hb_heredero_ayuda')}</p>
-        <div className="mx-auto w-fit rounded-2xl bg-white p-3">
+        {/* Margen blanco fijo (no p-3): es la zona de silencio de un codigo denso y no se encoge con la hoja en una pantalla baja (index.css, .kp-hoja). */}
+        <div className="mx-auto w-fit rounded-2xl bg-white p-[0.75rem]">
           <QRCodeSVG value={texto} size={224} />
         </div>
         <p className={TEXTO_MONO}>{texto}</p>
@@ -310,7 +311,8 @@ export function HojaKitHerencia({ abierta, onClose, boveda }: { abierta: boolean
         </button>
         {entrega === 'listo' && <p role="status" className="text-sm font-semibold text-[var(--color-success)]">{t('hb_kit_guardado')}</p>}
         {entrega === 'error' && <p role="alert" className={ERROR}>{t('hb_kit_err')}</p>}
-        <div className="mx-auto w-fit rounded-2xl bg-white p-3">
+        {/* Margen blanco fijo (no p-3): es la zona de silencio de un codigo denso y no se encoge con la hoja en una pantalla baja (index.css, .kp-hoja). */}
+        <div className="mx-auto w-fit rounded-2xl bg-white p-[0.75rem]">
           <QRCodeSVG value={contenido.descriptor} size={256} level="L" />
         </div>
         <p className={TEXTO_MONO}>{contenido.descriptor}</p>
