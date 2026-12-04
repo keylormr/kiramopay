@@ -68,7 +68,8 @@ export function BotonCopiar({ texto }: { texto: string }) {
 function CodigoParaRecibir({ valor }: { valor: string }) {
   return (
     <div className="space-y-3">
-      <div className="mx-auto w-fit rounded-2xl bg-white p-3">
+      {/* Margen blanco fijo (no p-3): es la zona de silencio de un codigo denso y no se encoge con la hoja en una pantalla baja (index.css, .kp-hoja). */}
+      <div className="mx-auto w-fit rounded-2xl bg-white p-[0.75rem]">
         <QRCodeSVG value={valor} size={208} />
       </div>
       <p className="break-all rounded-xl uv-surface-2 px-3 py-2 font-mono text-xs uv-text-primary">{valor}</p>

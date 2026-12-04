@@ -905,7 +905,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onViewAllTransactions, onOpe
             </div>
           ) : (
             <div className="flex flex-col items-center space-y-4">
-              <div ref={qrCobrarRef} className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
+              {/* El codigo mide en unidades de espaciado: en una pantalla baja se encoge con la hoja (index.css, .kp-hoja) junto con su margen blanco. */}
+              <div ref={qrCobrarRef} className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm [&>svg]:h-auto [&>svg]:w-50">
                 <QRCodeSVG value={(cobrarCharge ?? cobrarCode).qrData} size={200} />
               </div>
 

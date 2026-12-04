@@ -370,6 +370,41 @@ html:has([data-ergane-intro]) {
   }
 }
 
+/* Hojas (BottomSheet). En el telefono suben desde abajo y llegan hasta el 85 %
+   del alto, como siempre. En una pantalla ancha (desde sm, 40rem) son un
+   dialogo centrado y llegan hasta 1rem del borde de arriba y del de abajo: con
+   el 85 %, una laptop de 1366x768 (unos 650 px utiles con la barra del
+   navegador y la de tareas) dejaba 558 px de hoja, y la de enviar, la de
+   revisar el envio, la del comprobante y las de los QR se desplazaban por
+   dentro.
+   En una pantalla ancha y baja, ademas, el espaciado de adentro se encoge con
+   el alto de la ventana: la unidad de Tailwind (--spacing, 0.25rem por defecto)
+   vale el 100 % desde 840 px de alto y baja en proporcion hasta el 70 % (a
+   588 px). Huecos, rellenos, alturas de botones y el visor del escaner se
+   acercan; la letra no cambia. Asi cada hoja cabe entera en la pantalla de una
+   laptop, y solo en una ventana mas baja que eso aparece el desplazamiento, en
+   un unico contenedor (el de BottomSheet).
+   La propiedad personalizada no se valida al leerla: si el navegador no
+   entiende dvh, la declaracion con dvh romperia el espaciado en vez de
+   ignorarse. Por eso la primera va con vh (en un escritorio miden lo mismo) y
+   la de dvh solo donde hay soporte. */
+.kp-hoja {
+  max-height: 85vh;
+  max-height: 85dvh;
+}
+@media (min-width: 40rem) {
+  .kp-hoja {
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    --spacing: clamp(0.175rem, 100vh / 210, 0.25rem);
+  }
+  @supports (height: 1dvh) {
+    .kp-hoja {
+      --spacing: clamp(0.175rem, 100dvh / 210, 0.25rem);
+    }
+  }
+}
+
 /* Entrada de una pantalla completa desde la derecha. Las vistas ya pedian
    `animate-in slide-in-from-right` (clases de un plugin que este proyecto no
    instala), asi que entraban de golpe. Con movimiento reducido no corre. */

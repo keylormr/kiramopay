@@ -160,7 +160,8 @@ export const TwoFactorSheet: React.FC<TwoFactorSheetProps> = ({
           <>
             <p className="uv-text-secondary text-sm text-center">{t('twofa_scan_instruction')}</p>
             <div className="flex justify-center">
-              <div className="bg-white p-3 rounded-2xl">
+              {/* Margen blanco fijo (no p-3): es la zona de silencio de un codigo denso y no se encoge con la hoja en una pantalla baja (index.css, .kp-hoja). */}
+              <div className="bg-white p-[0.75rem] rounded-2xl">
                 <QRCodeSVG value={otpauthUrl} size={180} />
               </div>
             </div>
