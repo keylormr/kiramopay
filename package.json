@@ -51,7 +51,7 @@
     "react-day-picker": "^10.0.1",
     "react-dom": "^19.2.0",
     "three": "0.170.0",
-    "viem": "2.57.19",
+    "viem": "2.58.10",
     "zustand": "^5.0.11"
   },
   "devDependencies": {
