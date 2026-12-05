@@ -19,6 +19,16 @@ vi.mock('@/stores/notification.store', () => ({
     selector({ addNotification: mockAddNotification }),
 }));
 
+const mockRefreshNotifications = vi.fn(() => Promise.resolve());
+vi.mock('@/services/dataSync', () => ({
+  refreshNotifications: () => mockRefreshNotifications(),
+}));
+
+function ponerVisibilidad(estado: 'visible' | 'hidden') {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => estado });
+  document.dispatchEvent(new Event('visibilitychange'));
+}
+
 // Mock WebSocket
 class MockWebSocket {
   static instances: MockWebSocket[] = [];
@@ -53,6 +63,7 @@ describe('useNotificationsWs', () => {
     vi.stubGlobal('WebSocket', MockWebSocket);
     MockWebSocket.instances = [];
     mockAddNotification.mockClear();
+    mockRefreshNotifications.mockClear();
     mockIsAuthenticated = true;
     mockAccessToken = 'test-jwt-token';
     // Set API URL for tests
@@ -165,6 +176,94 @@ describe('useNotificationsWs', () => {
       // A los 30 s si: el caso benigno (token vencido que se renovara) tiene
       // que curarse solo, asi que la espera es mas larga, no infinita.
       act(() => { vi.advanceTimersByTime(25000); });
+      expect(MockWebSocket.instances).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('no recarga la lista en la primera conexion, si al reconectar', () => {
+    vi.useFakeTimers();
+    try {
+      renderHook(() => useNotificationsWs({ reconnectInterval: 5000 }));
+
+      const primero = MockWebSocket.instances[0];
+      act(() => primero.simulateOpen());
+      act(() => primero.simulateMessage({ type: 'auth_ok' }));
+      // La lista ya se pidio al entrar: la primera conexion no la repite.
+      expect(mockRefreshNotifications).not.toHaveBeenCalled();
+
+      // El socket se cae (pantalla apagada) y un aviso enviado en ese rato se
+      // pierde: al volver a conectar se pide la lista otra vez.
+      act(() => primero.close());
+      act(() => { vi.advanceTimersByTime(5000); });
+      const segundo = MockWebSocket.instances[1];
+      act(() => segundo.simulateOpen());
+      act(() => segundo.simulateMessage({ type: 'auth_ok' }));
+      expect(mockRefreshNotifications).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('recarga la lista al volver al frente, una vez por regreso', () => {
+    vi.useFakeTimers();
+    try {
+      renderHook(() => useNotificationsWs());
+      act(() => MockWebSocket.instances[0].simulateOpen());
+
+      act(() => ponerVisibilidad('hidden'));
+      expect(mockRefreshNotifications).not.toHaveBeenCalled();
+
+      act(() => ponerVisibilidad('visible'));
+      act(() => ponerVisibilidad('visible'));
+      expect(mockRefreshNotifications).toHaveBeenCalledTimes(1);
+
+      act(() => { vi.advanceTimersByTime(10_000); });
+      act(() => ponerVisibilidad('visible'));
+      expect(mockRefreshNotifications).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('la reconexion recarga aunque se acabe de recargar al volver al frente', () => {
+    vi.useFakeTimers();
+    try {
+      renderHook(() => useNotificationsWs({ reconnectInterval: 5000 }));
+      const primero = MockWebSocket.instances[0];
+      act(() => primero.simulateOpen());
+      act(() => primero.simulateMessage({ type: 'auth_ok' }));
+
+      // Vuelve al frente con el socket viejo todavia abierto: recarga una vez.
+      act(() => ponerVisibilidad('visible'));
+      expect(mockRefreshNotifications).toHaveBeenCalledTimes(1);
+
+      // Ese socket muere a los pocos segundos. Lo que el servidor le mando en
+      // ese rato se perdio, asi que la reconexion vuelve a pedir la lista.
+      act(() => primero.close());
+      act(() => { vi.advanceTimersByTime(5000); });
+      const segundo = MockWebSocket.instances[1];
+      act(() => segundo.simulateOpen());
+      act(() => segundo.simulateMessage({ type: 'auth_ok' }));
+      expect(mockRefreshNotifications).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('al volver al frente con el socket caido reconecta sin esperar el reintento', () => {
+    vi.useFakeTimers();
+    try {
+      renderHook(() => useNotificationsWs({ reconnectInterval: 5000 }));
+      act(() => MockWebSocket.instances[0].close());
+      expect(MockWebSocket.instances).toHaveLength(1);
+
+      act(() => ponerVisibilidad('visible'));
+      expect(MockWebSocket.instances).toHaveLength(2);
+
+      // El reintento pendiente se cancelo: no abre un tercer socket.
+      act(() => { vi.advanceTimersByTime(5000); });
       expect(MockWebSocket.instances).toHaveLength(2);
     } finally {
       vi.useRealTimers();
