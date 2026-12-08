@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/kiramopay/backend/internal/crypto"
+	"github.com/kiramopay/backend/internal/testutil"
 )
 
 // Una cuenta de demostracion no le envia cripto a una cuenta normal.
@@ -24,6 +25,19 @@ func (e *entornoDeEnvio) marcarDemo(t *testing.T, userID string, demo bool) {
 		`UPDATE users SET demo_login = $2 WHERE id = $1::uuid`, userID, demo); err != nil {
 		t.Fatalf("marcar demo_login=%v en %s: %v", demo, userID, err)
 	}
+}
+
+// receptorDemo cambia a quien recibe por una cuenta de demostracion y devuelve
+// su id. El receptor que arma montarEnvio (SeedTestUser2) es administrador, y el
+// CHECK chk_users_demo_login_no_admin (migraciones 058 y 084) solo deja marcar
+// como de demostracion a un administrador si su nombre de usuario es keilor.
+func (e *entornoDeEnvio) receptorDemo(t *testing.T) string {
+	t.Helper()
+	id := testutil.SeedTestUser3(t, e.pool)
+	e.marcarDemo(t, id, true)
+	e.quienRecibe = id
+	e.qrDelReceptor = e.miCodigo(t, id)
+	return id
 }
 
 func TestEnviarCripto_DeDemoANormalSeRechazaSinMoverNada(t *testing.T) {
@@ -71,7 +85,7 @@ func TestEnviarCripto_DeDemoANormalSinSaldoDiceElBloqueoNoElSaldo(t *testing.T) 
 func TestEnviarCripto_DeDemoADemoSigueAbierto(t *testing.T) {
 	e := montarEnvio(t)
 	e.marcarDemo(t, e.quienEnvia, true)
-	e.marcarDemo(t, e.quienRecibe, true)
+	e.receptorDemo(t)
 
 	if _, err := e.svc.PreviewSend(context.Background(), e.quienEnvia, &crypto.SendRequest{
 		Asset: "BTC", Amount: seEnvia, QRData: e.qrDelReceptor,
@@ -95,11 +109,15 @@ func TestEnviarCripto_DeNormalACualquieraSigueAbierto(t *testing.T) {
 	}
 	e.exigirSaldos(t, d(1).Sub(bajaDelSaldo), seEnvia)
 
-	e.marcarDemo(t, e.quienRecibe, true)
+	normal := e.quienRecibe
+	e.receptorDemo(t)
 	if _, err := e.enviar(seEnvia, "envio-normal-a-demo"); err != nil {
 		t.Fatalf("enviar de normal a demo: %v", err)
 	}
-	e.exigirSaldos(t, d(1).Sub(bajaDelSaldo.Mul(d(2))), seEnvia.Mul(d(2)))
+	e.exigirSaldos(t, d(1).Sub(bajaDelSaldo.Mul(d(2))), seEnvia)
+	if s := e.saldoDe(normal); !s.Equal(seEnvia) {
+		t.Fatalf("saldo de la cuenta normal = %s, esperaba %s", s, seEnvia)
+	}
 }
 
 // La respuesta del envio se perdio y, cuando el telefono reintenta, la cuenta
