@@ -587,6 +587,7 @@ const fr: TranslationKeys = {
   crypto_already_done_updating: "Elle n'a pas été répétée. Nous mettons vos soldes à jour.",
   crypto_already_done_stale: "Elle n'a pas été répétée, mais nous n'avons pas pu mettre à jour vos soldes : vous voyez peut-être encore les précédents.",
   crypto_sparkline_sin_datos: 'Aucun historique de prix disponible',
+  crypto_atribucion_coingecko: 'Données fournies par Coingecko',
   crypto_since_purchase: "depuis l'achat",
   crypto_change_24h: '24 h',
   crypto_price_stale: "Le prix n'est plus a jour et nous ne facturons pas sur un prix perime. Reessayez dans un instant.",

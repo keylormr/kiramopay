@@ -5,6 +5,7 @@ import { SIMBOLOS_DEL_CATALOGO } from '@/api/catalogoCripto';
 import { useApp } from '@/hooks/useApp';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { BottomSheet } from '@/components/BottomSheet';
+import { AtribucionCoinGecko } from '@/components/cripto/AtribucionCoinGecko';
 import { CampoMonto } from '@/components/CampoMonto';
 import { Icons } from '@/components/Icons';
 import { fechaYHora } from '@/utils/fechaPlazo';
@@ -456,6 +457,9 @@ export function HojaAlertasDePrecio({ isOpen, onClose, alertas, activos, activoI
           {t('crypto_alerts_how')} {t('crypto_alerts_how_price')}
         </p>
       </div>
+
+      {/* Las filas comparan o recuerdan precios de mercado. */}
+      {activas.length + cumplidas.length > 0 && <AtribucionCoinGecko className="text-center" />}
     </div>
   );
 
@@ -559,6 +563,7 @@ export function HojaAlertasDePrecio({ isOpen, onClose, alertas, activos, activoI
               ? rellenar(t('crypto_alert_now_unavailable'), { asset: activo.symbol })
               : null}
         </p>
+        {precio !== null && <AtribucionCoinGecko />}
         {fraccionObjetivo !== null && !cumpleYa && (
           <p
             className={`inline-flex items-center gap-1 mt-2 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums ${fraccionObjetivo >= 0 ? 'uv-chip-success' : 'uv-chip-danger'}`}

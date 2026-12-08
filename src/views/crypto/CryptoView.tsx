@@ -6,6 +6,7 @@ import { HelpButton } from '../../components/HelpSheet';
 import { BottomSheet } from '../../components/BottomSheet';
 import { ConfirmSendSheet } from '../../components/ConfirmSendSheet';
 import { AvatarCripto } from '@/components/cripto/AvatarCripto';
+import { AtribucionCoinGecko } from '@/components/cripto/AtribucionCoinGecko';
 import { EstadoVacio } from '@/components/EstadoVacio';
 import { BotonOcultarMontos, Monto } from '@/components/montos/MontoOcultable';
 import { rellenar } from '@/utils/planes';
@@ -614,6 +615,11 @@ export const CryptoView: React.FC<CryptoViewProps> = ({ monedaPedida = null, onM
   // bloquea y se dice por que, en vez de dejar tocar un boton que miente.
   const sinPrecio = (activo: CryptoAsset | null) => !((activo?.currentPrice ?? 0) > 0);
 
+  // Un precio de las estables lo pone la app (anclado al dolar), no el
+  // proveedor: donde solo se ve ese, no se le atribuye a nadie.
+  const precioDeMercado = (activo: CryptoAsset | null) =>
+    !!activo && !sinPrecio(activo) && !SIMBOLOS_SIN_FEED.includes(activo.symbol);
+
   // La conversion necesita el precio de las DOS puntas: el origen valora lo que
   // se entrega y el destino dice cuanto se recibe. Faltando cualquiera de los
   // dos no hay cuanto convertir.
@@ -1197,6 +1203,9 @@ export const CryptoView: React.FC<CryptoViewProps> = ({ monedaPedida = null, onM
           )}
         </div>
         )}
+
+        {/* Vale para toda la pagina: el total de aqui y las listas de abajo. */}
+        <AtribucionCoinGecko tono="encabezado" className="relative mt-3 text-center" />
       </section>
       </div>
 
@@ -1660,6 +1669,8 @@ export const CryptoView: React.FC<CryptoViewProps> = ({ monedaPedida = null, onM
               </div>
             )}
 
+            {precioDeMercado(selectedAsset) && <AtribucionCoinGecko className="text-center" />}
+
             <div className="grid grid-cols-2 gap-3">
               {comprasAbiertas === true && (
               <button
@@ -1745,6 +1756,7 @@ export const CryptoView: React.FC<CryptoViewProps> = ({ monedaPedida = null, onM
                 {crcDesdeUsd(selectedAsset.currentPrice) !== null && <> ≈ {crcDesdeUsd(selectedAsset.currentPrice)}</>}
               </p>
             )}
+            {precioDeMercado(selectedAsset) && <AtribucionCoinGecko />}
           </div>
 
           <div className="text-center">
@@ -1856,11 +1868,14 @@ export const CryptoView: React.FC<CryptoViewProps> = ({ monedaPedida = null, onM
             {/* El estimado va en la moneda en que se recibe: con colones
                 marcado (la opcion por defecto) se mostraba en dolares. */}
             {amount && selectedAsset && !(convertTo === 'CRC' && crcRate === null) && (
-              <p className="text-sm text-gray-500 mt-2 tabular-nums">
-                ≈ {selectedAsset.currentPrice > 0 && convertTo === 'CRC'
-                  ? crcDesdeUsd(parseFloat(amount) * selectedAsset.currentPrice)
-                  : montoUsd(parseFloat(amount) * selectedAsset.currentPrice, selectedAsset.currentPrice)}
-              </p>
+              <>
+                <p className="text-sm text-gray-500 mt-2 tabular-nums">
+                  ≈ {selectedAsset.currentPrice > 0 && convertTo === 'CRC'
+                    ? crcDesdeUsd(parseFloat(amount) * selectedAsset.currentPrice)
+                    : montoUsd(parseFloat(amount) * selectedAsset.currentPrice, selectedAsset.currentPrice)}
+                </p>
+                {precioDeMercado(selectedAsset) && <AtribucionCoinGecko />}
+              </>
             )}
           </div>
 
@@ -1965,6 +1980,7 @@ export const CryptoView: React.FC<CryptoViewProps> = ({ monedaPedida = null, onM
               {t('crypto_receive_approx')}: <span className="font-bold uv-text-primary">
                 {formatCrypto((parseFloat(amount) * selectedAsset.currentPrice) / destinoConversion.currentPrice)} {convertToAsset}
               </span>
+              {(precioDeMercado(selectedAsset) || precioDeMercado(destinoConversion)) && <AtribucionCoinGecko />}
             </div>
           )}
 
@@ -2252,6 +2268,10 @@ export const CryptoView: React.FC<CryptoViewProps> = ({ monedaPedida = null, onM
                   </span>
                 </div>
               </div>
+              {/* `principal` es la cripto del movimiento; el precio es el suyo. */}
+              {selectedTx.price > 0 && !SIMBOLOS_SIN_FEED.includes(lectura.principal.activo) && (
+                <AtribucionCoinGecko className="text-center" />
+              )}
             </div>
           </BottomSheet>
         );

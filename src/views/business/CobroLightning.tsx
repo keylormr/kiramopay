@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Icons } from '@/components/Icons';
 import { Button } from '@/components/ui';
+import { AtribucionCoinGecko } from '@/components/cripto/AtribucionCoinGecko';
 import { getApiLayer } from '@/api';
 import type { FacturaLightning, QRCharge } from '@/api/repositories/qrpayment.repository';
 import { formatMoney, MONEY_LOCALE, type CurrencyCode } from '@/utils/money';
@@ -217,6 +218,7 @@ export const PanelLightning: React.FC<PanelProps> = ({ cobro, onCobroDesactualiz
         {dinero(factura.monto, factura.currency, 2)} ·{' '}
         {rellenar(t('ln_precio_btc'), { precio: dinero(Number(factura.precioBtc), factura.currency, 0) })}
       </p>
+      <AtribucionCoinGecko />
 
       {vencida ? (
         <Button onClick={() => void pedir()} leftIcon={<Icons.RefreshCw size={16} aria-hidden="true" />}>

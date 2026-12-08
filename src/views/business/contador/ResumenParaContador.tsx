@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { OverlayShell } from '@/components/OverlayShell';
 import { Icons } from '@/components/Icons';
 import { Button } from '@/components/ui';
+import { AtribucionCoinGecko } from '@/components/cripto/AtribucionCoinGecko';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { rellenar } from '@/utils/planes';
 import { formatMoney, MONEY_LOCALE, type CurrencyCode } from '@/utils/money';
@@ -556,6 +557,7 @@ export const ResumenParaContador: React.FC<Props> = ({ onClose, merchantId }) =>
                   ))}
                 </ul>
                 <p className="mt-2 text-xs leading-relaxed uv-text-muted">{t('contador_ln_ayuda')}</p>
+                <AtribucionCoinGecko />
               </div>
             )}
             {errorLn && (

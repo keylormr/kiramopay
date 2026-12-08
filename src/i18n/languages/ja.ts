@@ -586,6 +586,7 @@ const ja: TranslationKeys = {
   crypto_already_done_updating: '繰り返されていません。残高を最新の状態に更新しています。',
   crypto_already_done_stale: '繰り返されていませんが、残高を更新できませんでした。以前の残高が表示されている可能性があります。',
   crypto_sparkline_sin_datos: '価格履歴がありません',
+  crypto_atribucion_coingecko: 'データ提供：Coingecko',
   crypto_since_purchase: '購入時から',
   crypto_change_24h: '24時間',
   crypto_price_stale: '価格が最新ではないため、古い価格での取引は行いません。少し時間をおいて再度お試しください。',
