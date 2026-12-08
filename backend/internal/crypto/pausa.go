@@ -51,6 +51,35 @@ func (s *Service) exigirComprasAbiertas(ctx context.Context, userID string) erro
 	return nil
 }
 
+// exigirQueLaDemoNoSalga rechaza el envio de una cuenta de demostracion a una
+// que no lo es.
+//
+// La cuenta de demostracion compra con la pausa encendida, y lo que compra no
+// tiene nada detras. Si pudiera enviarselo a una cuenta normal, esa lo vende
+// por colones, porque vender sigue abierto para todos: seria dinero que nace
+// de la nada en una cuenta real. De demostracion a demostracion sigue abierto
+// para ensenar el envio, y de una cuenta normal a cualquiera tambien.
+//
+// No depende de la pausa: lo que una cuenta de demostracion ya tiene se compro
+// igual sin respaldo, y seguiria sin tenerlo el dia que la pausa se levante.
+//
+// Igual que exigirComprasAbiertas, va DESPUES de reconocer el reintento: el
+// envio que ya se hizo se contesta, porque no mueve nada nuevo.
+func (s *Service) exigirQueLaDemoNoSalga(ctx context.Context, deQuien, aQuien string) error {
+	demo, err := s.repo.EsCuentaDemo(ctx, deQuien)
+	if err != nil || !demo {
+		return err
+	}
+	destinoDemo, err := s.repo.EsCuentaDemo(ctx, aQuien)
+	if err != nil {
+		return err
+	}
+	if !destinoDemo {
+		return ErrEnvioDeDemoAFuera
+	}
+	return nil
+}
+
 // EsCuentaDemo dice si la cuenta esta marcada como de demostracion. Una cuenta
 // que no existe no lo es.
 func (r *Repository) EsCuentaDemo(ctx context.Context, userID string) (bool, error) {

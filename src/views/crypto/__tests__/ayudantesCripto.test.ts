@@ -16,6 +16,7 @@ describe('mensajeDeErrorCripto', () => {
     'DAILY_LIMIT_EXCEEDED', 'MONTHLY_LIMIT_EXCEEDED', 'LLAVE_REUTILIZADA',
     'STAKING_NOT_AVAILABLE', 'STAKING_POSITION_NOT_FOUND', 'STAKING_POSITION_INACTIVE',
     'STAKING_POSITION_LOCKED', 'STAKING_ALREADY_WITHDRAWN', 'CLAIM_NOT_AVAILABLE',
+    'CRYPTO_DEMO_SEND_BLOCKED',
     'NETWORK_ERROR', 'RATE_LIMITED', 'SESSION_EXPIRED',
   ])('%s tiene texto propio', (code) => {
     const texto = mensajeDeErrorCripto({ code }, t);
@@ -36,6 +37,7 @@ describe('mensajeDeErrorCripto', () => {
     expect(mensajeDeErrorCripto({ code: 'STAKING_NOT_AVAILABLE' }, conIngles)).not.toMatch(/^FALTA/);
     expect(mensajeDeErrorCripto({ code: 'STAKING_ALREADY_WITHDRAWN' }, conIngles)).not.toMatch(/^FALTA/);
     expect(mensajeDeErrorCripto({ code: 'CRYPTO_INVALID_PAIR' }, conIngles)).not.toMatch(/^FALTA/);
+    expect(mensajeDeErrorCripto({ code: 'CRYPTO_DEMO_SEND_BLOCKED' }, conIngles)).not.toMatch(/^FALTA/);
   });
 
   it('llaveYaGastada reconoce los dos rechazos tras los que el siguiente toque es otra operacion', () => {

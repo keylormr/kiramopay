@@ -663,6 +663,7 @@ const en: TranslationKeys = {
   crypto_err_qr_de_cobro: 'That code requests an amount in money, not in crypto. Ask the person for their personal code.',
   crypto_err_envio_a_si_mismo: 'That is your own code. You cannot send crypto to yourself.',
   crypto_err_envio_no_disponible: 'Sending crypto needs the server. It is not available in demo mode.',
+  crypto_err_envio_demo_a_fuera: 'A demo account can only send crypto to other demo accounts.',
   crypto_estimated_apy: 'Estimated APY',
   crypto_amount_to_stake: 'Amount to stake',
   crypto_asset_label: 'Asset',

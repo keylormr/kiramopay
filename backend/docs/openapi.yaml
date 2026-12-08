@@ -1766,6 +1766,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: >-
+            CRYPTO_DEMO_SEND_BLOCKED — the sender is a demo account and the
+            recipient is not. Demo accounts can still send to other demo
+            accounts, and any regular account can send to anyone.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: QR_REVOCADO — the owner of that code withdrew it.
           content:
@@ -1839,6 +1848,18 @@ paths:
             CRYPTO_INVALID_AMOUNT (also when the amount is worth less than one
             cent at the market price), QR_INVALIDO, CRYPTO_SEND_SELF, or
             INVALID_BODY.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: >-
+            CRYPTO_DEMO_SEND_BLOCKED — the sender is a demo account and the
+            recipient is not. Demo accounts can still send to other demo
+            accounts, and any regular account can send to anyone. A
+            retry of a send that already completed with the same
+            `idempotency_key` is still answered with the recorded send; only
+            a new send is refused. Nothing moved.
           content:
             application/json:
               schema:

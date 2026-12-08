@@ -663,6 +663,7 @@ const es: TranslationKeys = {
   crypto_err_qr_de_cobro: 'Ese código pide un monto en dinero, no en cripto. Pídele a la persona su código personal.',
   crypto_err_envio_a_si_mismo: 'Ese es tu propio código. No puedes enviarte cripto a ti mismo.',
   crypto_err_envio_no_disponible: 'Enviar cripto necesita el servidor. En el modo de demostración no está disponible.',
+  crypto_err_envio_demo_a_fuera: 'Una cuenta de demostración solo puede enviar cripto a otras cuentas de demostración.',
   crypto_estimated_apy: 'APY Estimado',
   crypto_amount_to_stake: 'Cantidad a stakear',
   crypto_asset_label: 'Activo',

@@ -278,9 +278,13 @@ func TestCryptoErrores_CumplenElContrato(t *testing.T) {
 			"QR_DE_COBRO", "ese codigo es un cobro en dinero: pagalo desde Pagar con QR"},
 		{"cotizar envio: sin resolver QR", http.MethodPost, "/api/v1/crypto/send/preview", http.StatusServiceUnavailable,
 			"CRYPTO_SEND_UNAVAILABLE", "enviar cripto no esta disponible"},
+		{"cotizar envio: de una cuenta de demostracion a una normal", http.MethodPost, "/api/v1/crypto/send/preview", http.StatusForbidden,
+			"CRYPTO_DEMO_SEND_BLOCKED", "a demo account cannot send crypto to a regular account"},
 
 		{"enviar: a uno mismo", http.MethodPost, "/api/v1/crypto/send", http.StatusBadRequest,
 			"CRYPTO_SEND_SELF", "no puedes enviarte cripto a ti mismo"},
+		{"enviar: de una cuenta de demostracion a una normal", http.MethodPost, "/api/v1/crypto/send", http.StatusForbidden,
+			"CRYPTO_DEMO_SEND_BLOCKED", "a demo account cannot send crypto to a regular account"},
 		{"enviar: llave de otro envio", http.MethodPost, "/api/v1/crypto/send", http.StatusConflict,
 			"LLAVE_REUTILIZADA", "esa operacion ya se hizo con otro monto o para otra persona"},
 		{"enviar: no alcanza para el monto mas la comision", http.MethodPost, "/api/v1/crypto/send", http.StatusUnprocessableEntity,
