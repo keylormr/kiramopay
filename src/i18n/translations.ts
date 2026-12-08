@@ -677,6 +677,7 @@ export type TranslationKeys = {
   crypto_already_done_updating: string;
   crypto_already_done_stale: string;
   crypto_sparkline_sin_datos: string;
+  crypto_atribucion_coingecko: string;
   crypto_since_purchase: string;
   crypto_change_24h: string;
   crypto_price_stale: string;

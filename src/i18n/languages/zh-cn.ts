@@ -587,6 +587,7 @@ const zhCn: TranslationKeys = {
   crypto_already_done_updating: '没有重复执行。正在更新您的余额。',
   crypto_already_done_stale: '没有重复执行，但我们未能更新您的余额：您看到的可能仍是之前的余额。',
   crypto_sparkline_sin_datos: '暂无价格历史数据',
+  crypto_atribucion_coingecko: '数据由 Coingecko 提供',
   crypto_since_purchase: '自买入起',
   crypto_change_24h: '24小时',
   crypto_price_stale: '价格已过期，我们不会按过期价格扣款。请稍后重试。',

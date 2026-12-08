@@ -4,6 +4,8 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useSettingsStore } from '@/stores/settings.store';
 import { IconosLinea } from '@/components/Icons';
 import { MarcaKiramo } from '@/components/MarcaKiramo';
+import { AtribucionCoinGecko } from '@/components/cripto/AtribucionCoinGecko';
+import { SIMBOLOS_DEL_CATALOGO } from '@/api/catalogoCripto';
 import { saldoTotal } from '@/utils/saldoTotal';
 import { formatMoney, MONEY_LOCALE } from '@/utils/money';
 import { partesDelMonto } from '@/utils/partesDelMonto';
@@ -61,6 +63,8 @@ interface Lectura {
   monto: number | null;
   moneda: string;
   detalle: string;
+  /** El numero sale de precios de mercado: se acredita a quien los da. */
+  delMercado?: boolean;
 }
 
 export const TarjetaDeSaldo: React.FC<TarjetaDeSaldoProps> = ({ cuentas, monedaBase, cripto, onAgregarDinero, acciones }) => {
@@ -135,6 +139,8 @@ export const TarjetaDeSaldo: React.FC<TarjetaDeSaldoProps> = ({ cuentas, monedaB
         monto: valor,
         moneda: 'USD',
         detalle: tenencias.join(', ') + (resto > 0 ? ` +${resto}` : ''),
+        // Las estables van ancladas al dolar: ese precio no es de nadie mas.
+        delMercado: conSaldo.some((a) => SIMBOLOS_DEL_CATALOGO.includes(a.symbol)),
       };
     }
     const cuenta = enMoneda.find((c) => c.ccy === actual);
@@ -252,6 +258,7 @@ export const TarjetaDeSaldo: React.FC<TarjetaDeSaldoProps> = ({ cuentas, monedaB
               <p className="kp-num mt-2.5 min-h-[1.25rem] text-[13px] leading-snug text-[var(--color-text-secondary-dark)]">
                 {oculto ? t('saldo_oculto') : lectura.detalle}
               </p>
+              {!oculto && lectura.delMercado && <AtribucionCoinGecko tono="metal" className="relative" />}
             </div>
           </div>
 

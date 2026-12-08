@@ -586,6 +586,7 @@ const hi: TranslationKeys = {
   crypto_already_done_updating: 'इसे दोहराया नहीं गया। हम आपका शेष अपडेट कर रहे हैं।',
   crypto_already_done_stale: 'इसे दोहराया नहीं गया, लेकिन हम आपका शेष अपडेट नहीं कर सके: हो सकता है आपको अभी भी पहले वाला शेष दिखे।',
   crypto_sparkline_sin_datos: 'कीमत का इतिहास उपलब्ध नहीं है',
+  crypto_atribucion_coingecko: 'डेटा स्रोत: Coingecko',
   crypto_since_purchase: 'खरीद के बाद से',
   crypto_change_24h: '24 घंटे',
   crypto_price_stale: 'कीमत पुरानी है और हम पुरानी कीमत पर शुल्क नहीं लेते। थोड़ी देर में फिर कोशिश करें।',

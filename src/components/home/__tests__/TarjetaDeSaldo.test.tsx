@@ -114,6 +114,28 @@ describe('TarjetaDeSaldo', () => {
       expect(tarjeta.getByText('1,234,567 DOGE, 0.00012345 BTC')).toBeInTheDocument();
     });
 
+    it('acredita a Coingecko solo cuando el valor sale de sus precios', async () => {
+      vi.stubEnv('VITE_API_URL', 'https://api.ejemplo.test');
+      const user = userEvent.setup();
+      const tarjeta = pintar({ cripto: [activo('BTC', 0.01, 60_000)] });
+      // El total es de las cuentas en moneda: ahi no hay precios de cripto.
+      expect(tarjeta.queryByRole('link')).toBeNull();
+
+      await user.click(tarjeta.getByRole('tab', { name: 'Cripto' }));
+      expect(tarjeta.getByRole('link', { name: 'Datos proporcionados por Coingecko' })).toBeInTheDocument();
+      vi.unstubAllEnvs();
+    });
+
+    it('un saldo solo en estables no se le atribuye: su precio va anclado al dolar', async () => {
+      vi.stubEnv('VITE_API_URL', 'https://api.ejemplo.test');
+      const user = userEvent.setup();
+      const tarjeta = pintar({ cripto: [activo('USDT', 25, 1)] });
+      await user.click(tarjeta.getByRole('tab', { name: 'Cripto' }));
+      expect(tarjeta.getByText(cifra('$25.00'))).toBeInTheDocument();
+      expect(tarjeta.queryByRole('link')).toBeNull();
+      vi.unstubAllEnvs();
+    });
+
     it('con la lista cargada y nada guardado, cero de verdad', async () => {
       const user = userEvent.setup();
       const tarjeta = pintar({ cripto: [activo('BTC', 0, 0)] });
