@@ -46,6 +46,9 @@ var (
 	// ErrComprasEnPausa: comprar, convertir y apartar estan en pausa para esta
 	// cuenta (ver pausa.go).
 	ErrComprasEnPausa = errors.New("buying, converting and staking are paused")
+	// ErrEnvioDeDemoAFuera: una cuenta de demostracion quiso enviar cripto a
+	// una cuenta que no lo es (ver exigirQueLaDemoNoSalga en pausa.go).
+	ErrEnvioDeDemoAFuera = errors.New("a demo account cannot send crypto to a regular account")
 )
 
 // rechazo es la respuesta a un error que se reconoce.
@@ -134,6 +137,11 @@ func rechazoConocido(err error) (rechazo, bool) {
 	case errors.Is(err, ErrNoTePodesEnviar):
 		return rechazo{http.StatusBadRequest, "CRYPTO_SEND_SELF",
 			ErrNoTePodesEnviar.Error()}, true
+	// 403: no es un dato mal escrito ni algo que se arregle reintentando. Esa
+	// cuenta no puede mandarle cripto a esa persona.
+	case errors.Is(err, ErrEnvioDeDemoAFuera):
+		return rechazo{http.StatusForbidden, "CRYPTO_DEMO_SEND_BLOCKED",
+			ErrEnvioDeDemoAFuera.Error()}, true
 	// Mismo codigo que la llave reusada del libro: para la pantalla es el mismo
 	// caso —esa llave ya se gasto en otra cosa— y se resuelve igual.
 	case errors.Is(err, ErrLlaveDeOtroEnvio):

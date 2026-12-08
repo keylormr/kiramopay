@@ -68,6 +68,10 @@ export function mensajeDeErrorCripto(
       return t('crypto_err_envio_a_si_mismo');
     case 'CRYPTO_SEND_UNAVAILABLE':
       return t('crypto_err_envio_no_disponible');
+    // Una cuenta de demostracion no le envia cripto a una cuenta normal: lo
+    // que compro no tiene respaldo. A otra de demostracion si.
+    case 'CRYPTO_DEMO_SEND_BLOCKED':
+      return t('crypto_err_envio_demo_a_fuera');
     // Los que nacen en el propio cliente.
     case 'NETWORK_ERROR':
       return t('err_network');

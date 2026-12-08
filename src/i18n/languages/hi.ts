@@ -663,6 +663,7 @@ const hi: TranslationKeys = {
   crypto_err_qr_de_cobro: 'यह कोड पैसों में रकम माँगता है, क्रिप्टो में नहीं। उस व्यक्ति से उनका निजी कोड माँगें।',
   crypto_err_envio_a_si_mismo: 'यह आपका ही कोड है। आप खुद को क्रिप्टो नहीं भेज सकते।',
   crypto_err_envio_no_disponible: 'क्रिप्टो भेजने के लिए सर्वर चाहिए। डेमो मोड में यह उपलब्ध नहीं है।',
+  crypto_err_envio_demo_a_fuera: 'डेमो खाता केवल दूसरे डेमो खातों को ही क्रिप्टो भेज सकता है।',
   crypto_estimated_apy: 'अनुमानित APY',
   crypto_amount_to_stake: 'स्टेक करने की मात्रा',
   crypto_asset_label: 'संपत्ति',

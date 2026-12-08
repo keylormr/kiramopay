@@ -664,6 +664,7 @@ const zhCn: TranslationKeys = {
   crypto_err_qr_de_cobro: '该码索取的是一笔钱，不是加密资产。请向对方索取个人码。',
   crypto_err_envio_a_si_mismo: '这是你自己的码。不能给自己转加密资产。',
   crypto_err_envio_no_disponible: '转出加密资产需要服务器。演示模式下无法使用。',
+  crypto_err_envio_demo_a_fuera: '演示账户只能向其他演示账户转出加密资产。',
   crypto_estimated_apy: '预估年利率',
   crypto_amount_to_stake: '质押数量',
   crypto_asset_label: '资产',

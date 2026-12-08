@@ -757,6 +757,7 @@ export type TranslationKeys = {
   crypto_err_qr_de_cobro: string;
   crypto_err_envio_a_si_mismo: string;
   crypto_err_envio_no_disponible: string;
+  crypto_err_envio_demo_a_fuera: string;
   crypto_estimated_apy: string;
   crypto_amount_to_stake: string;
   crypto_asset_label: string;

@@ -2556,6 +2556,15 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description CRYPTO_DEMO_SEND_BLOCKED — the sender is a demo account and the recipient is not. Demo accounts can still send to other demo accounts, and any regular account can send to anyone. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
                 /** @description QR_REVOCADO — the owner of that code withdrew it. */
                 409: {
                     headers: {
@@ -2637,6 +2646,15 @@ export interface paths {
                 };
                 /** @description CRYPTO_INVALID_AMOUNT (also when the amount is worth less than one cent at the market price), QR_INVALIDO, CRYPTO_SEND_SELF, or INVALID_BODY. */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description CRYPTO_DEMO_SEND_BLOCKED — the sender is a demo account and the recipient is not. Demo accounts can still send to other demo accounts, and any regular account can send to anyone. A retry of a send that already completed with the same `idempotency_key` is still answered with the recorded send; only a new send is refused. Nothing moved. */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };

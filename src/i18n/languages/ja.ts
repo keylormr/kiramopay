@@ -663,6 +663,7 @@ const ja: TranslationKeys = {
   crypto_err_qr_de_cobro: 'このコードはお金での支払いを求めるものです。暗号資産では応じられません。相手の個人コードを教えてもらってください。',
   crypto_err_envio_a_si_mismo: 'ご自身のコードです。自分に暗号資産を送ることはできません。',
   crypto_err_envio_no_disponible: '暗号資産の送付にはサーバーが必要です。デモモードではご利用いただけません。',
+  crypto_err_envio_demo_a_fuera: 'デモアカウントから暗号資産を送れるのは、ほかのデモアカウントだけです。',
   crypto_estimated_apy: '予想APY',
   crypto_amount_to_stake: 'ステーク数量',
   crypto_asset_label: '資産',
