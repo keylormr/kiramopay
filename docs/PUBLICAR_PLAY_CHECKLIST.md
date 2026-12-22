@@ -29,14 +29,15 @@ la ficha), [ANDROID_APK.md](ANDROID_APK.md) (cómo se compila y firma),
 | Lane de subida a la pista interna | `android/fastlane/Fastfile`, lane `internal` | Corregido y documentado. Para versiones posteriores a la primera. |
 | Textos de la ficha en `es-419` | `android/fastlane/metadata/android/es-419/` | Dentro de los límites; pendiente de revisión legal ([FICHA_PLAY.md](FICHA_PLAY.md)). |
 | Icono de 512 x 512 | `.../es-419/images/icon.png` | Listo. |
+| Gráfico de funciones y 6 capturas | `.../es-419/images/` | Listos; falta comparar las capturas con la app instalada. |
+| Política de privacidad | `https://kiramopay.com/privacidad` | Versión 1.0 escrita; pendiente de revisión legal. |
 | Plantilla de `assetlinks.json` | `android/assetlinks.template.json` | Plantilla sin huella; se completa después de crear la app. |
 | Identificador de la app | `com.kiramopay.app`; `versionCode` y `versionName` en `android/app/build.gradle` | Definido. |
 | Variante de Play | El AAB lleva una marca de canal y la app que vino de Play se actualiza en su ficha, no con un `.apk` ([ANDROID_APK.md](ANDROID_APK.md#google-play-variant)) | Hecha en el repositorio; sin probar en un teléfono con una instalación de Play. |
 
 ### Lo que falta fuera del código
 
-Gráfico de funciones y capturas de pantalla, política de privacidad en una URL
-pública, el flujo de eliminación de cuenta, la cuenta de organización, las
+El flujo de eliminación de cuenta, la cuenta de organización, las
 declaraciones de la consola, la huella de firma de Play y la revisión legal de los
 textos.
 
