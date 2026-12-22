@@ -33,7 +33,9 @@ describe('politica de privacidad: version final', () => {
     expect(privacidad).not.toMatch(/DEFINIR|CONFIRMAR/);
     expect(privacidad).not.toMatch(/borrador/i);
     expect(privacidad).not.toMatch(/noindex/i);
-    expect(privacidad).toContain('3-101-971202 Sociedad Anónima');
+    // Decision del dueno: el responsable se nombra por su nombre comercial.
+    expect(privacidad).toContain('<strong>JurisAI</strong>');
+    expect(privacidad).not.toMatch(/Sociedad An[oó]nima/i);
   });
 });
 

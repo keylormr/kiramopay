@@ -76,7 +76,7 @@ sin datos personales y la identidad pasa a una copia aislada. Detalle completo p
 ### Resuelto (politica version 1.0, 22 de diciembre de 2026)
 
 - Sin marcas pendientes, aviso de borrador ni `noindex`.
-- Responsable: 3-101-971202 Sociedad Anonima (nombre comercial JurisAI). El domicilio se
+- Responsable: JurisAI (nombre comercial). El domicilio se
   publica a nivel de barrio.
 - Contacto: soporte@kiramopay.com.
 - Lista de proveedores y medidas de seguridad contrastadas con el codigo; copias de la base
@@ -87,7 +87,8 @@ sin datos personales y la identidad pasa a una copia aislada. Detalle completo p
 
 ### Falta
 
-1. **Revision legal de la politica.** La valida el abogado antes de publicarla: domicilio,
+1. **Revision legal de la politica.** La valida el abogado antes de publicarla: si basta
+   el nombre comercial para identificar al responsable, domicilio,
    consentimiento, transferencias a proveedores, personas menores de edad y la copia mensual del
    registro de auditoria.
 2. **Confirmar fuera del codigo:** proveedor de correo y de modelo de lenguaje activos en
