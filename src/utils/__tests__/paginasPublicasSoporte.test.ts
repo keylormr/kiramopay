@@ -28,6 +28,15 @@ describe('politica de privacidad: contacto', () => {
   });
 });
 
+describe('politica de privacidad: version final', () => {
+  it('no tiene marcas pendientes, aviso de borrador ni noindex, y nombra al responsable', () => {
+    expect(privacidad).not.toMatch(/DEFINIR|CONFIRMAR/);
+    expect(privacidad).not.toMatch(/borrador/i);
+    expect(privacidad).not.toMatch(/noindex/i);
+    expect(privacidad).toContain('3-101-971202 Sociedad Anónima');
+  });
+});
+
 describe('pagina de eliminar cuenta: contacto', () => {
   it('quien no puede usar el formulario sabe a donde escribir, con el enlace', () => {
     const sinJs = /<noscript>[\s\S]*?<\/noscript>/.exec(eliminar)?.[0] ?? '';

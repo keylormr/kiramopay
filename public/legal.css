@@ -14,9 +14,6 @@
   --btn-text: #ffffff;
   --danger: #b42318;
   --focus: #2d7bff;
-  --draft-bg: #fff4d6;
-  --draft-text: #5c3b00;
-  --draft-border: #e8c766;
   color-scheme: light dark;
 }
 
@@ -31,9 +28,6 @@
     --btn: #2d6fe8;
     --danger: #ff8a80;
     --focus: #7eb0ff;
-    --draft-bg: #3a2b05;
-    --draft-text: #ffe3a3;
-    --draft-border: #7a5b12;
   }
 }
 
@@ -93,27 +87,6 @@ a { color: var(--link); text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-
-/* Aviso de borrador: lo primero que se ve, imposible de pasar por alto. */
-.borrador {
-  background: var(--draft-bg);
-  color: var(--draft-text);
-  border: 1px solid var(--draft-border);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 20px 0 8px;
-  font-size: 0.9375rem;
-}
-.borrador strong { display: block; margin-bottom: 4px; letter-spacing: 0.02em; }
-
-/* Marca de lo que el responsable y su abogado completan. */
-.definir {
-  background: var(--draft-bg);
-  color: var(--draft-text);
-  border-radius: 4px;
-  padding: 0 4px;
-  font-weight: 600;
-}
 
 nav.indice { margin: 24px 0 0; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
 nav.indice p { margin: 0 0 6px; font-weight: 700; }

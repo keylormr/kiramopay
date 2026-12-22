@@ -14,7 +14,7 @@ import { Capacitor } from '@capacitor/core';
  * Sitio donde viven las paginas publicas. Se puede cambiar al construir con
  * VITE_PUBLIC_SITE_URL cuando el dominio definitivo sea otro.
  */
-export const SITIO_PUBLICO = (import.meta.env.VITE_PUBLIC_SITE_URL || 'https://kiramopay.vercel.app').replace(/\/+$/, '');
+export const SITIO_PUBLICO = (import.meta.env.VITE_PUBLIC_SITE_URL || 'https://kiramopay.com').replace(/\/+$/, '');
 
 export const RUTA_PRIVACIDAD = '/privacidad';
 export const RUTA_ELIMINAR_CUENTA = '/eliminar-cuenta';

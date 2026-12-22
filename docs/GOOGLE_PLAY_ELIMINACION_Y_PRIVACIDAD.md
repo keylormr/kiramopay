@@ -6,16 +6,16 @@ y [politica de privacidad](https://support.google.com/googleplay/android-develop
 
 ## URL para pegar en Play Console
 
-El dominio del sitio publico esta por confirmar. Hoy las paginas viven en el mismo sitio
-que la aplicacion web (Vercel); si el dominio definitivo es otro, cambian solo la base.
+Las paginas viven en el mismo sitio que la aplicacion web. Comprobado el 22-12-2026: las dos
+URL cargan sin la aplicacion en `kiramopay.com`; `kiramopay.vercel.app` ya no las sirve.
 
 | Donde en Play Console | URL |
 |---|---|
-| Contenido de la app, Politica de privacidad | `https://kiramopay.vercel.app/privacidad/` |
-| Seguridad de los datos, enlace para pedir la eliminacion de cuenta y datos | `https://kiramopay.vercel.app/eliminar-cuenta/` |
+| Contenido de la app, Politica de privacidad | `https://kiramopay.com/privacidad/` |
+| Seguridad de los datos, enlace para pedir la eliminacion de cuenta y datos | `https://kiramopay.com/eliminar-cuenta/` |
 
 Si el dominio cambia, hay que ajustar tambien la variable de construccion `VITE_PUBLIC_SITE_URL`
-(el valor por defecto es `https://kiramopay.vercel.app`), porque es la direccion que abren
+(el valor por defecto es `https://kiramopay.com`), porque es la direccion que abren
 las aplicaciones Android e iOS desde el perfil, el login y el registro.
 
 Las dos URL cargan sin la aplicacion y sin cuenta (HTML estatico en `public/`). Verificar
@@ -43,7 +43,8 @@ correo registrado no hay a donde escribirle, y la pagina misma explica lo que si
   Admin, Cuentas, pestana *Eliminaciones*, antes de que empiece el plazo.
 
 **Politica de privacidad:** `/privacidad/`, con enlace en Perfil (Soporte y Acerca de), en el
-login y en el registro. Esta marcada **BORRADOR** y no se debe enviar a Play como definitiva.
+login y en el registro. Version 1.0 (22 de diciembre de 2026), sin marcas pendientes; falta la
+revision del abogado.
 
 **Que cuenta como eliminar (decision del dueno, 2026-10-18).** La eliminacion no es inmediata;
 tiene una linea de tiempo que la politica y la pagina web explican igual:
@@ -72,49 +73,40 @@ sin datos personales y la identidad pasa a una copia aislada. Detalle completo p
 
 ## Antes de enviar la ficha
 
-1. **Revision legal de la politica.** Todo lo marcado `[DEFINIR]` y `[CONFIRMAR]` en
-   `public/privacidad/index.html` lo completa el responsable con su abogado: razon social,
-   base legal, plazo de respuesta a las solicitudes de acceso y correccion, edad minima,
-   contacto de privacidad, lista final de proveedores y rotacion de las copias de seguridad.
-   Al publicar la version final, quitar el aviso de borrador y la etiqueta `noindex`.
-2. **Plazos de retencion (decididos por el dueno el 2026-10-18; falta la validacion del
-   abogado).** Lo que la Ley 7786 (art. 16) obliga se conserva identificado y aislado hasta el
-   dia 30 mas 5 anos, y despues se desasocia. La pagina web y la politica ya dicen esto; si el
-   abogado cambia el plazo, hay que cambiar el texto de ambas, el de la respuesta por correo y
-   la fecha que el sistema fija como fin de la conservacion.
-3. **Nombre del desarrollador** tal como aparece en la ficha de Play, si difiere de
-   "KiramoPay": agregarlo a `public/eliminar-cuenta/index.html` (hay un comentario donde).
-4. **Correo de soporte o de privacidad**: no esta confirmado que exista; la politica y la
-   alternativa sin JavaScript de la pagina de eliminacion lo piden.
-5. **Formulario de Seguridad de los datos.** Declarar que se recolectan los datos de
-   identidad, contacto, financieros, de dispositivo y de uso que lista la politica, y
-   responder segun la pregunta vigente del formulario sobre eliminacion de datos: hay via
-   dentro de la app, hay enlace web, la eliminacion se completa a los 30 dias de la solicitud
-   (con plazo de reactivacion), y parte de los datos se conserva 5 anos por obligacion legal
-   (debe constar en la politica). El asistente envia texto del usuario a un proveedor externo
-   de modelos de lenguaje: declararlo como dato compartido.
-6. **Preguntas para el abogado** (el sistema ya soporta cualquier respuesta; aplicarla es
-   cambiar `clasificacion.go` y los textos, no redisenar).
-   Decididas por el dueno el 2026-10-18, para que el abogado las valide:
-   - L1. Plazo de conservacion de los registros financieros y de transacciones: 5 anos desde el
-     dia 30, por la Ley 7786 (art. 16); el codigo cita ademas el Decreto 36948 (art. 21).
-     Ninguna cita esta verificada por el abogado. Tampoco el articulo de la Ley 8968 sobre
-     supresion ni el procedimiento ante PRODHAB.
-   - L2 y L3. Se conserva, identificada y aislada, la identificacion de las contrapartes y
-     el KYC, las verificaciones de identidad y la revision contra listas de sanciones.
-   - L5. La auditoria con IP y agente de usuario se conserva el mismo plazo y despues se
-     vacia la IP.
-   - L6. El comercio de quien elimina la cuenta queda cerrado e inactivo; su identidad legal
-     (cedula, razon social) y sus cobros se conservan.
-   - L8. El plazo que promete la pagina web es de 30 dias, con reactivacion hasta el dia 30.
+### Resuelto (politica version 1.0, 22 de diciembre de 2026)
 
-   Siguen abiertas:
-   - L4. Fraude y perfil de riesgo; y si se conserva un hash de la cedula para impedir que
-     una cuenta bloqueada por fraude vuelva a registrarse (hoy se descarta).
-   - L7. Texto sobre copias de seguridad y lista de proveedores encargados (SMS, correo,
-     verificacion, notificaciones, asistente) con sus contratos, para pedirles el borrado.
-   - L9. Plazo de respuesta a las solicitudes de acceso y correccion, y derechos que la
-     politica debe listar.
+- Sin marcas pendientes, aviso de borrador ni `noindex`.
+- Responsable: 3-101-971202 Sociedad Anonima (nombre comercial JurisAI). El domicilio se
+  publica a nivel de barrio.
+- Contacto: soporte@kiramopay.com.
+- Lista de proveedores y medidas de seguridad contrastadas con el codigo; copias de la base
+  con rotacion de 30 dias y sello mensual de auditoria.
+- Plazo de respuesta a solicitudes (5 dias habiles, Ley 8968 art. 7), edad minima (18),
+  declaracion de no venta de datos y forma de publicar cambios.
+- Plazos de eliminacion (30 dias) y conservacion (5 anos) sin cambios.
+
+### Falta
+
+1. **Revision legal de la politica.** La valida el abogado antes de publicarla: domicilio,
+   consentimiento, transferencias a proveedores, personas menores de edad y la copia mensual del
+   registro de auditoria.
+2. **Confirmar fuera del codigo:** proveedor de correo y de modelo de lenguaje activos en
+   produccion, si el SMS esta activo, ubicacion de cada proveedor y del bucket de respaldos, y
+   los contratos con cada encargado.
+3. **Nombre del desarrollador** en la ficha de Play, si difiere de "KiramoPay": agregarlo a
+   `public/eliminar-cuenta/index.html` (hay un comentario donde).
+4. **Formulario de Seguridad de los datos.** Declarar los datos de identidad, contacto,
+   financieros, de dispositivo y de uso que lista la politica; la eliminacion dentro de la app y
+   por web, completada a los 30 dias (con reactivacion), y la conservacion de 5 anos por
+   obligacion legal. El asistente envia texto y datos de la cuenta a un proveedor externo de
+   modelos de lenguaje: declararlo como dato compartido.
+5. **Preguntas para el abogado.** Decididas por el dueno el 2026-10-18, para validar: L1
+   (conservacion 5 anos desde el dia 30, Ley 7786 art. 16; el codigo cita ademas el Decreto
+   36948 art. 21), L2 y L3 (contrapartes, KYC y listas de sanciones conservadas), L5 (auditoria
+   con IP el mismo plazo), L6 (comercio cerrado e inactivo) y L8 (30 dias con reactivacion).
+   Siguen abiertas: L4 (fraude y perfil de riesgo; hash de la cedula de cuentas bloqueadas),
+   L7 (contratos con los encargados para pedirles el borrado) y L9 (validar el plazo y los
+   derechos que lista la politica).
 
 ## Despliegue
 
