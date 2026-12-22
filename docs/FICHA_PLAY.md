@@ -40,7 +40,7 @@ indica quién tiene que confirmar el cambio.
 | Afirmación anterior | Lo que hace la app hoy | Cambio | Revisa |
 |---------------------|------------------------|--------|--------|
 | "SINPE Móvil: envía y recibe dinero al instante con tu número de teléfono" (y "SINPE" en la descripción corta) | El envío solo llega a otra persona con cuenta KiramoPay (`backend/internal/sinpe/service.go`). A un número ajeno se rechaza porque falta el riel interbancario ("a licence we do not hold"). KiramoPay no es participante de SINPE (`ESTRATEGIA_PRODUCTO_MARCA.md`, `ROADMAP_JPC.md`). | "Transferencias: envía dinero a otra persona de KiramoPay usando su número de teléfono". Se quitó el nombre SINPE de la ficha. | Usuario y abogado: uso del nombre de un servicio del BCCR y alcance de la afirmación. |
-| "Crypto: compra, vende e intercambia Bitcoin, Ethereum y más" | La compra, venta y conversión existen dentro de la app contra el saldo de la billetera. Los depósitos directos y la compra con tarjeta o banco no están disponibles (`crypto_deposit_unavailable_desc`, `crypto_onramp_soon_desc`); el rendimiento de staking no se acredita (`crypto_claim_unavailable`). | Se conserva la función, acotada: "consulta precios, configura alertas y compra, vende o convierte ... dentro de la app". | Usuario y abogado: ver sección 3. |
+| "Crypto: compra, vende e intercambia Bitcoin, Ethereum y más" | La compra, venta y conversión existen dentro de la app contra el saldo de la billetera. Los depósitos directos y la compra con tarjeta o banco no están disponibles (`crypto_deposit_unavailable_desc`, `crypto_onramp_soon_desc`); el rendimiento de staking no se acredita (`crypto_claim_unavailable`). | Solo precios y alertas (22-12-2026): la compra y la conversión están en pausa en producción. | Usuario y abogado: ver sección 3. |
 | "Mercado: pide comida, solicita viajes y más" | No hay convenio con transporte ni restaurantes: el repartidor y el seguimiento son simulados y cobrar un viaje o pedido se rechaza (`help_marketplace_body`, `ride_no_integration`, `ErrSinIntegracion`). | Pasó a "próximamente, conforme firmemos convenio con cada empresa", igual que Pagos de servicios, que ya estaba así. | Usuario: decidir si el módulo debe verse en la versión que se publique en Play (ver pendientes). |
 | "Cifrado de extremo a extremo" | No hay cifrado de extremo a extremo. Sí hay TLS con HSTS (`middleware/security.go`) y los datos personales (cédula, teléfono, correo) se guardan cifrados (`user/repository.go`, `fn_pii_encrypt`). | "Conexión cifrada y datos personales cifrados en nuestros servidores". | Usuario: confirmar que `PII_ENCRYPTION_KEY` está activa en producción. |
 | "Detección de fraude en tiempo real" | El motor de riesgo se consulta en la salida de dinero del servicio de transacciones (`cmd/api/main.go`, `Risk: fraudService`). "Tiempo real" no se verificó. | "Detección de fraude en tus movimientos". | Usuario: confirmar la afirmación técnica. |
@@ -147,9 +147,9 @@ opcionalmente, un sitio web y un teléfono, y la URL de la política de privacid
 - Decisión del usuario sobre el título (sección 2).
 - Revisión legal de las afirmaciones de la sección 3 antes de pegar los textos en Play Console.
 - Comparar las seis capturas con la app instalada (sección 4).
-- La descripción completa dice que se compran, venden y convierten criptomonedas
-  dentro de la app; en producción la compra y la conversión están en pausa. Ajustar
-  el texto o abrir la función antes de enviar la ficha.
+- La descripción completa habla solo de precios y alertas de cripto, porque la compra
+  y la conversión están en pausa. Si se abren, actualizar el texto y la declaración
+  de Play sobre criptomonedas.
 - Decidir si el módulo Mercado queda visible en la versión de Play: la ficha ya lo
   presenta como "próximamente", pero la app lo muestra en la pantalla de inicio.
 - Una ficha en inglés (`en-US`) es opcional: la app tiene siete idiomas, pero la
