@@ -56,10 +56,7 @@ export default {
       c.igual((await api.victor.exigir('GET', '/crypto/assets')).data?.length ?? 0, 0, 'activos de victor al empezar');
       Object.assign(antes, { saldo: await api.victor.saldo() });
       victor = await abrirSesion(f, 'victor');
-      await Promise.all([
-        victor.page.waitForResponse((r) => r.url().includes('/crypto/prices') && r.status() === 200),
-        ir(victor.page, txt('Cripto')),
-      ]);
+      await ir(victor.page, txt('Cripto'), { respuesta: (r) => r.url().includes('/crypto/prices') && r.status() === 200 });
       await victor.page.locator(`[role=status][aria-label="${txt('Precios actualizados')}"]`).waitFor({ state: 'visible', timeout: 15000 });
       await verTexto(victor.page, txt('Mi portafolio'));
     });
