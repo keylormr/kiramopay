@@ -102,10 +102,19 @@ export async function entrarPorLaPantalla(page, usuario) {
 
 export const barraInferior = (page) => page.getByRole('navigation', { name: /Navegaci[oó]n principal/ });
 
-/** Pestana de la barra inferior: Inicio, SINPE, Cripto, Servicios o Perfil. */
-export async function ir(page, destino) {
+/**
+ * Pestana de la barra inferior: Inicio, SINPE, Cripto, Servicios o Perfil.
+ *
+ * `respuesta` espera ademas la peticion que dispara la pantalla. Va aqui y no en
+ * el flujo porque esperar cupo puede tardar casi un minuto: si el reloj de la
+ * respuesta arranca antes, vence sin que se haya tocado el boton.
+ */
+export async function ir(page, destino, { respuesta } = {}) {
   await cupo(page.usuarioDelRecorrido, 25);
-  await barraInferior(page).getByRole('button', { name: destino, exact: true }).click();
+  await Promise.all([
+    respuesta ? page.waitForResponse(respuesta) : null,
+    barraInferior(page).getByRole('button', { name: destino, exact: true }).click(),
+  ]);
   await reposar(page);
 }
 

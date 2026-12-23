@@ -1,11 +1,13 @@
-# go.mod pins toolchain go1.26.11; the official image sets GOTOOLCHAIN=local
-# (no auto-download), so the base image's Go must already satisfy it. 1.26.11
-# fixes GO-2026-6859 (net/http, HTTP/1 server crash from the MaxBytesReader
-# header race); 1.26.10 already fixed GO-2026-6809 (crypto/x509, compromised
-# intermediate certificates) and 1.26.9 already carried the net/http,
-# crypto/tls and html/template fixes of October 2026 (GO-2026-6599 to
-# GO-2026-6617). The 1.25 line no longer gets security releases.
-FROM golang:1.26.11-alpine AS builder
+# go.mod pins toolchain go1.26.12; the official image sets GOTOOLCHAIN=local
+# (no auto-download), so the base image's Go must already satisfy it. 1.26.12
+# carries the net/http and mime/multipart fixes of December 2026 (GO-2026-7037,
+# 7039, 7049, 7051 and 7052); 1.26.11 already fixed GO-2026-6859 (net/http,
+# HTTP/1 server crash from the MaxBytesReader header race), 1.26.10 already
+# fixed GO-2026-6809 (crypto/x509, compromised intermediate certificates) and
+# 1.26.9 already carried the net/http, crypto/tls and html/template fixes of
+# October 2026 (GO-2026-6599 to GO-2026-6617). The 1.25 line no longer gets
+# security releases.
+FROM golang:1.26.12-alpine AS builder
 
 WORKDIR /app
 
