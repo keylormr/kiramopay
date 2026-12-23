@@ -2,7 +2,7 @@ KiramoPay es una super app financiera para Costa Rica que reúne en una sola apl
 
 - Transferencias: envía dinero a otra persona de KiramoPay usando su número de teléfono
 - Pagos con QR: paga a comercios de KiramoPay escaneando un código QR
-- Crypto: consulta precios, configura alertas y compra, vende o convierte Bitcoin, Ethereum y más dentro de la app
+- Crypto: consulta los precios de Bitcoin, Ethereum y más, y configura alertas
 - Dividir cuenta: divide gastos con amigos de forma fácil
 - Multi-moneda: maneja CRC, USD, PAB y GTQ en una sola billetera
 - Tarjetas: crea tu tarjeta con límites y congélala cuando quieras (vista previa: todavía no sirve para comprar)

@@ -5,33 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Eliminar tu cuenta de KiramoPay</title>
   <meta name="description" content="Pide la eliminación de tu cuenta de KiramoPay y de tus datos personales, sin necesidad de abrir la aplicación. La cuenta se bloquea hoy y se elimina 30 días después; hasta entonces puedes reactivarla." />
-  <meta name="theme-color" content="#2D7BFF" />
+  <meta name="theme-color" content="#18294F" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <link rel="stylesheet" href="/legal.css" />
+  <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/legal.css?v=2" />
   <!-- Nombre del desarrollador en Google Play (completar si difiere de la app):
        el nombre de la app, KiramoPay, ya figura en el titulo y en el encabezado. -->
-  <style>
-    /* Casilla de aceptacion del plazo: legal.css da a todo label display:block. */
-    .acepto { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; margin: 18px 0 0; }
-    .acepto input { flex: none; width: 1.375rem; height: 1.375rem; margin: 2px 0 0; accent-color: var(--btn); }
-  </style>
 </head>
 <body>
-<div class="pagina">
+<a class="salto" href="#titulo-solicitud">Saltar al formulario</a>
 
-  <header class="marca">
-    <a href="/" aria-label="KiramoPay">
-      <img src="/icon.svg" alt="" width="40" height="40" />
+<header class="portada con-solicitud">
+  <svg class="portada-k" viewBox="150 112 222 288" aria-hidden="true" focusable="false">
+    <g class="sombra">
+      <polygon points="178.5,256 322.3,112.3 371.7,161.7 277.5,256 371.7,350.3 322.3,399.7" />
+      <polygon points="220,214.5 236,198.5 236,313.5 220,297.5" />
+      <rect x="150" y="137" width="70" height="238" />
+    </g>
+    <polygon class="pieza" points="261.4,173.1 322.3,112.3 371.7,161.7 310.9,222.6" />
+  </svg>
+  <div class="ancho">
+    <a class="marca" href="/" aria-label="KiramoPay">
+      <img src="/icon.svg" alt="" width="36" height="36" />
       <span>KiramoPay</span>
     </a>
-  </header>
-
-  <h1>Eliminar tu cuenta de KiramoPay</h1>
-  <p class="lede">
+    <h1>Eliminar tu cuenta de KiramoPay</h1>
+    <p class="lede">
     Pide aquí que eliminemos tu cuenta y tus datos personales. No necesitas abrir ni reinstalar la aplicación.
     Tu cuenta se bloquea hoy y se elimina 30 días después; hasta entonces puedes cambiar de opinión.
   </p>
+  </div>
+</header>
 
+<main>
+<div class="ancho solicitud-ancho">
   <section class="solicitud" aria-labelledby="titulo-solicitud">
     <h2 id="titulo-solicitud">Pedir la eliminación</h2>
 
@@ -101,10 +108,14 @@
       </div>
     </div>
   </section>
+</div>
 
+<div class="ancho cuerpo suelta">
+<div class="texto">
+<section aria-labelledby="que-pasa">
   <h2 id="que-pasa">Qué pasa con tu cuenta y tus datos</h2>
   <p>La eliminación no es inmediata. Se hace en etapas, para que puedas arrepentirte:</p>
-  <ol>
+  <ol class="pasos">
     <li>
       <strong>Hoy, cuando confirmas el código:</strong> tu cuenta queda bloqueada. No puedes entrar, mover ni recibir
       dinero, y dejas de recibir avisos. Todavía no se borra nada. Te enviamos por escrito una respuesta con lo
@@ -130,15 +141,20 @@
     </li>
   </ol>
 
+  <div class="grupo">
   <h3>Qué se suprime el día 30</h3>
+  <div>
   <p>
     Tus datos de acceso (las credenciales quedan revocadas), tus preferencias, tus contactos, tus cuentas bancarias
     vinculadas, tus servicios guardados, tus presupuestos, tus pagos programados, tus alertas de precio, tus
     conversaciones con el asistente, tu historial de avisos, y tus dispositivos y sesiones. Tus tarjetas virtuales se
     cancelan.
   </p>
-
+  </div>
+  </div>
+  <div class="grupo">
   <h3>Qué se conserva, y por cuánto tiempo</h3>
+  <div>
   <p>
     Lo que la Ley 7786 (artículo 16) nos obliga a conservar: tu identificación y su verificación, el registro de tus
     operaciones y de las otras partes que intervinieron, la auditoría de seguridad, y los registros de cumplimiento y
@@ -159,19 +175,29 @@
     documentos, teléfonos, direcciones, notas y direcciones IP, y quedan solo montos y fechas como rastro contable.
     Los detalles están en la <a href="/privacidad/#retencion">política de privacidad</a>.
   </p>
-
+  </div>
+  </div>
+  <div class="grupo">
   <h3>Si cambias de opinión, o quieres volver después</h3>
+  <div>
   <p>
     Hasta el día 30 puedes reactivar la cuenta como se explicó arriba. Una vez cerrada no se puede reactivar, pero
     puedes volver a registrarte con la misma cédula, teléfono y correo; sería una cuenta nueva, sin el historial de la
     anterior.
   </p>
-
+  </div>
+  </div>
+  <div class="grupo">
   <h3>Si consideras que no se respetaron tus derechos</h3>
+  <div>
   <p>
     Puedes acudir a la Agencia de Protección de Datos de los Habitantes (PRODHAB), conforme a la Ley 8968.
   </p>
+  </div>
+  </div>
+</section>
 
+<section aria-labelledby="antes">
   <h2 id="antes">Antes de pedirlo</h2>
   <p>El plazo de 30 días empieza cuando la cuenta cumple esto:</p>
   <ul>
@@ -179,16 +205,23 @@
     <li>no hay movimientos, retiros, transferencias internacionales, acuerdos de garantía ni pedidos en curso.</li>
   </ul>
   <p>Si tienes saldo, envíalo, retíralo o gástalo primero. Si no puedes hacerlo, igual puedes pedir la eliminación: no empieza el plazo y te diremos qué falta.</p>
+</section>
 
+<section aria-labelledby="desde-la-app">
   <h2 id="desde-la-app">Si todavía tienes la aplicación</h2>
   <p>Entra a <strong>Perfil</strong>, luego <strong>Seguridad</strong> y elige <strong>Eliminar mi cuenta</strong>. Te pedimos tu contraseña para confirmar que eres tú y que aceptes el plazo de 30 días, igual que en esta página.</p>
+</section>
+</div>
+</div>
+</main>
 
-  <footer class="pie">
+<footer class="pie">
+  <div class="ancho">
+    <img src="/icon.svg" alt="" width="32" height="32" />
     <a href="/privacidad/">Política de privacidad</a>
     <a href="/">Ir a KiramoPay</a>
-  </footer>
-
-</div>
+  </div>
+</footer>
 <script src="/eliminar-cuenta/app.js" defer></script>
 </body>
 </html>
