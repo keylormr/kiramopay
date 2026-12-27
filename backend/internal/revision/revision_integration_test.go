@@ -491,6 +491,10 @@ func TestDelCircuitoNoSaleNada(t *testing.T) {
 	m, _ := encendido(t)
 	ctx := context.Background()
 	personas := map[string]int64{m.persona: m.saldo(t, m.persona, "CRC"), m.otra: m.saldo(t, m.otra, "CRC")}
+	// Con saldo: si no, al contacto lo frenaria eso y no el candado.
+	if err := m.enviar(CuentaID, telefonoDeContacto, 5_000); err != nil {
+		t.Fatal(err)
+	}
 
 	intentos := map[string]error{
 		"SINPE a una persona":              m.enviar(CuentaID, telefonoDePersona, 1_000),
