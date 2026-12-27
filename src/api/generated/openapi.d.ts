@@ -704,6 +704,15 @@ export interface paths {
             };
             responses: {
                 200: components["responses"]["Success"];
+                /** @description REVIEW_ACCOUNT_LIMITED — the account the app stores review the app with cannot change its profile; DEMO_ACCOUNT — neither can a demo account. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
             };
         };
         trace?: never;
@@ -1741,6 +1750,15 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
                 /** @description LLAVE_REUTILIZADA — the `idempotency_key` belongs to a different amount or recipient, and the number belongs to a KiramoPay user. Nothing moved; a new transfer needs a new key. */
                 409: {
                     headers: {
@@ -1936,6 +1954,15 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
                 /** @description LLAVE_REUTILIZADA — the `idempotency_key` belongs to a different payment (another client number or amount). Nothing was charged; a new payment needs a new key. */
                 409: {
                     headers: {
@@ -2026,6 +2053,15 @@ export interface paths {
                 };
                 /** @description VALIDATION_ERROR or INVALID_BODY (the request cannot be read), INVALID_OPERATOR (not kolbi, claro or movistar), LLAVE_INVALIDA (`idempotency_key` longer than 100 characters) or TRANSFER_BLOCKED (the risk engine stopped the payment). Nothing was charged. The client should translate by `error.code`, not show `error.message`. */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -2371,6 +2407,15 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
                 /** @description PRICE_MOVED — the USD price moved more than 2% since it was shown. LLAVE_REUTILIZADA — the `idempotency_key` belongs to a different asset, amount, currency or operation. */
                 409: {
                     headers: {
@@ -2468,6 +2513,15 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
                 /** @description PRICE_MOVED — the USD price moved more than 2% since it was shown. LLAVE_REUTILIZADA — the `idempotency_key` belongs to a different asset, amount, currency or operation. */
                 409: {
                     headers: {
@@ -2556,7 +2610,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description CRYPTO_DEMO_SEND_BLOCKED — the sender is a demo account and the recipient is not. Demo accounts can still send to other demo accounts, and any regular account can send to anyone. */
+                /** @description CRYPTO_DEMO_SEND_BLOCKED — the sender is a demo account and the recipient is not. Demo accounts can still send to other demo accounts, and any regular account can send to anyone. REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2653,7 +2707,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description CRYPTO_DEMO_SEND_BLOCKED — the sender is a demo account and the recipient is not. Demo accounts can still send to other demo accounts, and any regular account can send to anyone. A retry of a send that already completed with the same `idempotency_key` is still answered with the recorded send; only a new send is refused. Nothing moved. */
+                /** @description CRYPTO_DEMO_SEND_BLOCKED — the sender is a demo account and the recipient is not. Demo accounts can still send to other demo accounts, and any regular account can send to anyone. A retry of a send that already completed with the same `idempotency_key` is still answered with the recorded send; only a new send is refused. Nothing moved. REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3668,6 +3722,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
                 };
                 /** @description `LOYALTY_SIN_FONDOS` (the promotions fund cannot cover it), `LOYALTY_SIN_ENTREGA` (the reward has no way to be delivered) or `LOYALTY_SIN_EXISTENCIAS` (out of stock). */
                 409: {
@@ -5573,6 +5636,15 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
                 /** @description MERCHANT_NOT_FOUND — the code belongs to a business that no longer exists. */
                 404: {
                     headers: {
@@ -6366,6 +6438,15 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
                 /** @description SPLIT_ACCOUNT_NOT_FOUND — a participant's phone has no KiramoPay account. */
                 422: {
                     headers: {
@@ -6490,6 +6571,15 @@ export interface paths {
                 };
                 /** @description PAY_FAILED — the share could not be paid (the split is gone or no longer active, or the share is no longer pending). TRANSFER_BLOCKED — the risk engine stopped the payment. Nothing moved. */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -10432,6 +10522,15 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
                 /** @description ESCROW_SELLER_NOT_FOUND — the seller has no KiramoPay account. */
                 422: {
                     headers: {
@@ -11165,7 +11264,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description MFA required */
+                /** @description MFA required. REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores review the app with, and its test money only moves between the review accounts. Nothing moved. */
                 403: {
                     headers: {
                         [name: string]: unknown;

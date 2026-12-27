@@ -49,6 +49,7 @@ const en: TranslationKeys = {
   error: 'Error',
   err_network: "We couldn't reach KiramoPay. Check your connection and try again.",
   err_llave_reutilizada: 'That operation already went through with different details. Check your transactions before trying again.',
+  err_review_account: 'This is a review account with test money: it only works with the test contact and the test store, and its profile and password can’t be changed.',
   err_session_expired: 'Your session expired. Please sign in again.',
   err_session_unconfirmed: "We couldn't confirm your session. Check your connection and try again in a moment.",
   err_rate_limited: 'Too many requests. Wait a moment and try again.',

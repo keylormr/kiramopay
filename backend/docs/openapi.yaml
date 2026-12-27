@@ -453,6 +453,15 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/Success'
+        '403':
+          description: >-
+            REVIEW_ACCOUNT_LIMITED — the account the app stores review the app
+            with cannot change its profile; DEMO_ACCOUNT — neither can a demo
+            account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /api/v1/users/me/language:
     put:
@@ -1198,6 +1207,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: >-
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: >-
             LLAVE_REUTILIZADA — the `idempotency_key` belongs to a different
@@ -1349,6 +1367,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: >-
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: >-
             LLAVE_REUTILIZADA — the `idempotency_key` belongs to a different
@@ -1420,6 +1447,15 @@ paths:
             characters) or TRANSFER_BLOCKED (the risk engine stopped the
             payment). Nothing was charged. The client should translate by
             `error.code`, not show `error.message`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: >-
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
           content:
             application/json:
               schema:
@@ -1621,6 +1657,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: >-
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: >-
             PRICE_MOVED — the USD price moved more than 2% since it was shown.
@@ -1693,6 +1738,15 @@ paths:
           description: >-
             CRYPTO_INVALID_AMOUNT (not positive, more than 18 decimals, or worth
             less than one centimo), UNSUPPORTED_CURRENCY, or INVALID_BODY.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: >-
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
           content:
             application/json:
               schema:
@@ -1771,6 +1825,9 @@ paths:
             CRYPTO_DEMO_SEND_BLOCKED — the sender is a demo account and the
             recipient is not. Demo accounts can still send to other demo
             accounts, and any regular account can send to anyone.
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
           content:
             application/json:
               schema:
@@ -1860,6 +1917,9 @@ paths:
             retry of a send that already completed with the same
             `idempotency_key` is still answered with the recorded send; only
             a new send is refused. Nothing moved.
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
           content:
             application/json:
               schema:
@@ -2457,6 +2517,15 @@ paths:
       responses:
         '201':
           description: Reward redeemed; `cashback_minor` is what reached the wallet.
+        '403':
+          description: >-
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: >-
             `LOYALTY_SIN_FONDOS` (the promotions fund cannot cover it),
@@ -3822,6 +3891,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: >-
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: MERCHANT_NOT_FOUND — the code belongs to a business that no longer exists.
           content:
@@ -4382,6 +4460,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: >-
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '422':
           description: SPLIT_ACCOUNT_NOT_FOUND — a participant's phone has no KiramoPay account.
           content:
@@ -4465,6 +4552,15 @@ paths:
             longer active, or the share is no longer pending).
             TRANSFER_BLOCKED — the risk engine stopped the payment. Nothing
             moved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: >-
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
           content:
             application/json:
               schema:
@@ -6584,6 +6680,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: >-
+            REVIEW_ACCOUNT_LIMITED — the caller is the account the app stores
+            review the app with, and its test money only moves between the
+            review accounts. Nothing moved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '422':
           description: ESCROW_SELLER_NOT_FOUND — the seller has no KiramoPay account.
           content:
@@ -6983,7 +7088,10 @@ paths:
         '400':
           description: Invalid request / unknown rail
         '403':
-          description: MFA required
+          description: >-
+            MFA required. REVIEW_ACCOUNT_LIMITED — the caller is the account the
+            app stores review the app with, and its test money only moves
+            between the review accounts. Nothing moved.
         '422':
           description: Insufficient balance
     get:

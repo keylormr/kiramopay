@@ -59,12 +59,17 @@ export function mensajeDelCliente(codigo: CodigoDelCliente): string {
  *    "invalid request" o "invalid request body", que no le dice a nadie que
  *    corregir.
  *  - sin mensaje: antes se inventaba "Request failed with status 404".
+ *  - REVIEW_ACCOUNT_LIMITED: la cuenta con la que revisan las tiendas intento
+ *    sacar su dinero de prueba o cambiar su perfil. Puede salir en cualquier
+ *    pantalla que mueva dinero y dice siempre lo mismo, asi que se traduce aqui.
  */
 const CUERPO_ILEGIBLE = new Set(['INVALID_REQUEST', 'INVALID_BODY']);
+const CUENTA_DE_REVISION = 'REVIEW_ACCOUNT_LIMITED';
 
 export function mensajeDelServidor(estadoHttp: number, codigo: string, mensaje?: string): string {
   if (estadoHttp >= 500) return traducirFueraDeReact('err_server');
   if (CUERPO_ILEGIBLE.has(codigo)) return traducirFueraDeReact('err_invalid_request');
+  if (codigo === CUENTA_DE_REVISION) return traducirFueraDeReact('err_review_account');
   const limpio = (mensaje ?? '').trim();
   return limpio || traducirFueraDeReact('err_generic');
 }
@@ -77,7 +82,7 @@ export function mensajeDelServidor(estadoHttp: number, codigo: string, mensaje?:
  * ACCOUNT_BLOCKED no entra: por el 403 de una peticion autenticada llega con el
  * texto del servidor.
  */
-const CODIGOS_YA_TRADUCIDOS = new Set<string>([...CODIGOS_DEL_CLIENTE, ...CUERPO_ILEGIBLE]);
+const CODIGOS_YA_TRADUCIDOS = new Set<string>([...CODIGOS_DEL_CLIENTE, ...CUERPO_ILEGIBLE, CUENTA_DE_REVISION]);
 
 /**
  * El texto de un rechazo para una pantalla, elegido por codigo.

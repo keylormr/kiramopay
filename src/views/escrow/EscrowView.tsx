@@ -49,6 +49,9 @@ function mensajeDeError(err: { code?: string; message: string } | undefined, t: 
   switch (err?.code) {
     case 'ESCROW_SELLER_NOT_FOUND':
       return t('escrow_seller_not_found');
+    // La cuenta con la que revisan las tiendas.
+    case 'REVIEW_ACCOUNT_LIMITED':
+      return t('err_review_account');
     case 'ESCROW_SELF':
       return t('escrow_self_not_allowed');
     case 'ESCROW_INVALID_AMOUNT':
