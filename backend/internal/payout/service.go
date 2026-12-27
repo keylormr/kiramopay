@@ -111,6 +111,16 @@ func (s *Service) Create(ctx context.Context, userID string, req *CreateRequest)
 		return nil, err
 	}
 
+	// El dinero de prueba de la cuenta de revision no sale del sistema. El libro
+	// lo rechazaria igual al enviar; aqui no queda un retiro a medias.
+	deRevision, err := s.ledger.EsDeRevision(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("create payout: %w", err)
+	}
+	if deRevision {
+		return nil, ledger.ErrCircuitoDeRevision
+	}
+
 	// Request-level idempotency: insert-or-return-existing.
 	p, created, err := s.repo.CreateOrGet(ctx, userID, req)
 	if err != nil {

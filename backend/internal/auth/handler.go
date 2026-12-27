@@ -443,6 +443,8 @@ func (h *Handler) ChangePassword(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(err, ErrCuentaDeDemostracion):
 			response.Error(w, http.StatusForbidden, "DEMO_ACCOUNT",
 				"una cuenta de demostracion no puede cambiar su contrasena")
+		case errors.Is(err, user.ErrCuentaDeRevision):
+			response.Error(w, http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", user.ErrCuentaDeRevision.Error())
 		case errors.Is(err, ErrContrasenaActualIncorrecta):
 			response.Error(w, http.StatusBadRequest, "CURRENT_PASSWORD_INVALID", err.Error())
 		case errors.Is(err, ErrContrasenaNuevaIgual):

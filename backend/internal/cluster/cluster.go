@@ -42,6 +42,9 @@ var (
 	// KeyAccountDeletion: el cierre del dia 30 y la desasociacion de lo
 	// conservado (accountdeletion.Poller).
 	KeyAccountDeletion = lockKey("worker:account-deletion")
+	// KeyReviewAccount: encender, apagar y reponer la cuenta con la que revisan
+	// las tiendas (revision.Service).
+	KeyReviewAccount = lockKey("worker:review-account")
 )
 
 // lockKey derives a stable int64 advisory-lock key from a namespace string.

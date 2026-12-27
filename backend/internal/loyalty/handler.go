@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/kiramopay/backend/internal/ledger"
 	"github.com/kiramopay/backend/internal/middleware"
 	"github.com/kiramopay/backend/pkg/response"
 )
@@ -65,6 +66,8 @@ func (h *Handler) RedeemReward(w http.ResponseWriter, r *http.Request) {
 			response.Error(w, http.StatusConflict, "LOYALTY_SIN_ENTREGA", err.Error())
 		case errors.Is(err, ErrSinExistencias):
 			response.Error(w, http.StatusConflict, "LOYALTY_SIN_EXISTENCIAS", err.Error())
+		case errors.Is(err, ledger.ErrCircuitoDeRevision):
+			response.Error(w, http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", ledger.ErrCircuitoDeRevision.Error())
 		default:
 			response.Error(w, http.StatusBadRequest, "REDEEM_FAILED", err.Error())
 		}

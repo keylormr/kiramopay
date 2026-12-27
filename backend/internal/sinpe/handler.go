@@ -117,6 +117,8 @@ func respuestaDelRechazo(err error) (int, string, string) {
 	case errors.Is(err, ledger.ErrCuentaCerrada):
 		return http.StatusUnprocessableEntity, "RECIPIENT_UNAVAILABLE",
 			"the recipient account cannot receive money"
+	case errors.Is(err, ledger.ErrCircuitoDeRevision):
+		return http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", ledger.ErrCircuitoDeRevision.Error()
 	case errors.Is(err, ErrInvalidPhone):
 		return http.StatusBadRequest, "INVALID_PHONE", ErrInvalidPhone.Error()
 	// La llave ya es de otro envio: es lo unico que le dice a la pantalla que

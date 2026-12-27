@@ -49,6 +49,13 @@ func (s *Service) GetProfile(ctx context.Context, userID string) (*UserRecord, e
 // persona: no tiene por que poder cambiar su propia identidad.
 var ErrCuentaDeDemostracion = errors.New("una cuenta de demostracion no puede cambiar su identidad ni su contrasena")
 
+// ErrCuentaDeRevision: se intento cambiar la identidad o la contrasena de la
+// cuenta con la que revisan las tiendas. La usan varias personas que no se
+// conocen: si una le cambia la contrasena, la siguiente no entra y la app se
+// rechaza por credenciales que no sirven. Su contrasena la fija el servidor
+// (internal/revision).
+var ErrCuentaDeRevision = errors.New("the review account cannot change its identity or its password")
+
 // ErrContrasenaRequerida: se intento cambiar el correo sin presentar la
 // contrasena vigente, o presentando una equivocada.
 var ErrContrasenaRequerida = errors.New("se requiere la contrasena vigente para cambiar el correo")
@@ -73,6 +80,9 @@ func (s *Service) UpdateProfile(ctx context.Context, userID string, req *UpdateP
 	}
 	if actual.DemoLogin {
 		return nil, ErrCuentaDeDemostracion
+	}
+	if actual.CuentaRevision {
+		return nil, ErrCuentaDeRevision
 	}
 	// Cambiar el correo exige la contrasena vigente. Es el destino del enlace de
 	// recuperacion: quien lo cambia puede fijarse una contrasena nueva y quedarse

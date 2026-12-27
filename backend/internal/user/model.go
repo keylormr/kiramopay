@@ -25,6 +25,11 @@ type UserRecord struct {
 	// sola: el servidor exige ademas que DEMO_LOGIN_ENABLED este encendida.
 	// Nunca sale al cliente.
 	DemoLogin bool `json:"-"`
+	// CuentaRevision marca las cuentas con las que Google Play y App Store
+	// revisan la app (migracion 093): dinero de prueba en un circuito cerrado
+	// (internal/revision). Se fija al crear la fila y no cambia. Nunca sale al
+	// cliente.
+	CuentaRevision bool `json:"-"`
 	// PasswordlessLogin dice si la cuenta entra SIN CONTRASENA ahora mismo: esta
 	// marcada (DemoLogin) Y el servidor tiene la bandera encendida. Es lo que la
 	// app necesita saber: a esas cuentas no se les ofrece cambiar la contrasena

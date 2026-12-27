@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/kiramopay/backend/internal/ledger"
 	"github.com/kiramopay/backend/internal/user"
 )
 
@@ -72,7 +73,10 @@ func nombreParcial(nombre, apellidos string) string {
 	return strings.Join(partes, " ")
 }
 
-func consultarDestinatario(ctx context.Context, buscador buscadorPorTelefono, userID, telefono string) (*Destinatario, error) {
+// mismoCircuito es transaction.Service.MismoCircuito.
+type mismoCircuito func(ctx context.Context, deQuien, aQuien string) error
+
+func consultarDestinatario(ctx context.Context, buscador buscadorPorTelefono, circuito mismoCircuito, userID, telefono string) (*Destinatario, error) {
 	if !validCRMobile(telefono) {
 		return nil, ErrInvalidPhone
 	}
@@ -91,6 +95,14 @@ func consultarDestinatario(ctx context.Context, buscador buscadorPorTelefono, us
 	if peer.ID == userID {
 		return nil, ErrSelfSend
 	}
+	// La cuenta con la que revisan las tiendas y las demas no se ven: ni ella
+	// averigua el nombre de una persona, ni nadie encuentra su telefono.
+	switch err := circuito(ctx, userID, peer.ID); {
+	case errors.Is(err, ledger.ErrCircuitoDeRevision), errors.Is(err, ledger.ErrCuentaCerrada):
+		return &Destinatario{}, nil
+	case err != nil:
+		return nil, fmt.Errorf("%w: %w", ErrBuscarDestino, err)
+	}
 	return &Destinatario{Registered: true, DisplayName: nombreParcial(peer.FirstName, peer.LastName)}, nil
 }
 
@@ -100,5 +112,5 @@ func (s *Service) ConsultarDestinatario(ctx context.Context, userID, telefono st
 	if s.destinatarios == nil {
 		return nil, ErrBuscarDestino
 	}
-	return consultarDestinatario(ctx, s.destinatarios, userID, telefono)
+	return consultarDestinatario(ctx, s.destinatarios, s.txService.MismoCircuito, userID, telefono)
 }

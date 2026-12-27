@@ -271,6 +271,25 @@ func createSchema(ctx context.Context, pool *pgxpool.Pool) error {
 	ALTER TABLE users DROP CONSTRAINT IF EXISTS chk_users_demo_login_no_admin;
 	ALTER TABLE users ADD CONSTRAINT chk_users_demo_login_no_admin
 		CHECK (NOT (demo_login AND role = 'admin') OR COALESCE(username, '') = 'keilor');
+	-- Migracion 093: la cuenta con la que revisan las tiendas. La marca se fija al
+	-- crear la fila y no cambia.
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS cuenta_revision BOOLEAN NOT NULL DEFAULT false;
+	ALTER TABLE users DROP CONSTRAINT IF EXISTS chk_users_cuenta_revision;
+	ALTER TABLE users ADD CONSTRAINT chk_users_cuenta_revision
+		CHECK (NOT cuenta_revision OR (role = 'user' AND NOT demo_login));
+	CREATE OR REPLACE FUNCTION fn_users_cuenta_revision_fija() RETURNS TRIGGER AS $FN$
+	BEGIN
+		IF NEW.cuenta_revision IS DISTINCT FROM OLD.cuenta_revision THEN
+			RAISE EXCEPTION 'users.cuenta_revision se fija al crear la cuenta y no cambia'
+				USING ERRCODE = 'restrict_violation';
+		END IF;
+		RETURN NEW;
+	END;
+	$FN$ LANGUAGE plpgsql;
+	DROP TRIGGER IF EXISTS trg_users_cuenta_revision_fija ON users;
+	CREATE TRIGGER trg_users_cuenta_revision_fija
+		BEFORE UPDATE OF cuenta_revision ON users
+		FOR EACH ROW EXECUTE FUNCTION fn_users_cuenta_revision_fija();
 	-- Igual que la 074: el idioma de la cuenta, con el que se escriben sus avisos.
 	-- NULL es "no eligio" (los avisos salen en espanol). Los dos ALTER COLUMN
 	-- dejan igual una base de pruebas creada con la version anterior.
@@ -572,7 +591,9 @@ func createSchema(ctx context.Context, pool *pgxpool.Pool) error {
 		('SYSTEM:SAVINGS:USD', 'savings', 'USD', 'credit'),
 		('SYSTEM:PROMOTIONS:CRC', 'promotions', 'CRC', 'credit'),
 		('SYSTEM:CAPITAL:CRC', 'capital', 'CRC', 'debit'),
-		('SYSTEM:CAPITAL:USD', 'capital', 'USD', 'debit')
+		('SYSTEM:CAPITAL:USD', 'capital', 'USD', 'debit'),
+		('SYSTEM:REVIEW:CRC', 'suspense', 'CRC', 'credit'),
+		('SYSTEM:REVIEW:USD', 'suspense', 'USD', 'credit')
 	ON CONFLICT (code) DO NOTHING;
 
 	CREATE TABLE IF NOT EXISTS api_keys (
@@ -2013,7 +2034,9 @@ func truncateAll(ctx context.Context, pool *pgxpool.Pool) error {
 			('SYSTEM:EXTERNAL:MOCK:USD', 'external', 'USD', 'credit'),
 			('SYSTEM:PROMOTIONS:CRC', 'promotions', 'CRC', 'credit'),
 			('SYSTEM:CAPITAL:CRC',   'capital',    'CRC', 'debit'),
-			('SYSTEM:CAPITAL:USD',   'capital',    'USD', 'debit')
+			('SYSTEM:CAPITAL:USD',   'capital',    'USD', 'debit'),
+			('SYSTEM:REVIEW:CRC',    'suspense',   'CRC', 'credit'),
+			('SYSTEM:REVIEW:USD',    'suspense',   'USD', 'credit')
 		ON CONFLICT (code) DO NOTHING
 	`); err != nil {
 		return fmt.Errorf("truncate and re-seed system ledger accounts: %w", err)

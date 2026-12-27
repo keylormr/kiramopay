@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/kiramopay/backend/internal/audit"
+	"github.com/kiramopay/backend/internal/ledger"
 	"github.com/kiramopay/backend/internal/notification"
 	"github.com/kiramopay/backend/internal/transaction"
 	"github.com/kiramopay/backend/internal/user"
@@ -139,6 +140,16 @@ func (s *Service) Send(ctx context.Context, userID string, req *SendRequest, ipA
 	// reintento de un envio que ya salio se sigue contestando abajo.
 	if peer != nil && peer.Status == "pending_deletion" {
 		peer = nil
+	}
+	// Igual con la cuenta de revision de las tiendas, para quien no es de su
+	// circuito: es la misma respuesta que da la consulta del nombre.
+	if peer != nil && peer.CuentaRevision {
+		switch err := s.txService.MismoCircuito(ctx, userID, peer.ID); {
+		case errors.Is(err, ledger.ErrCuentaCerrada):
+			peer = nil
+		case err != nil:
+			return nil, fmt.Errorf("%w: %w", ErrBuscarDestino, err)
+		}
 	}
 	// Sending to a number that is NOT a KiramoPay user is refused rather than
 	// accepted. The cross-bank rail needs a licence we do not hold, so such a

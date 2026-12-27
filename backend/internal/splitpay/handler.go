@@ -64,6 +64,8 @@ func writeCreateSplitError(w http.ResponseWriter, err error) {
 		response.Error(w, http.StatusBadRequest, "SPLIT_INVALID_PHONE", "participant phone is not a valid number")
 	case errors.Is(err, ErrAccountNotFound):
 		response.Error(w, http.StatusUnprocessableEntity, "SPLIT_ACCOUNT_NOT_FOUND", "participant has no KiramoPay account")
+	case errors.Is(err, ledger.ErrCircuitoDeRevision):
+		response.Error(w, http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", ledger.ErrCircuitoDeRevision.Error())
 	case errors.Is(err, ErrSelfIncluded):
 		response.Error(w, http.StatusBadRequest, "SPLIT_SELF_INCLUDED", "cannot include your own phone as a participant")
 	case errors.Is(err, ErrDuplicateParticipant):
@@ -174,6 +176,8 @@ func respuestaDelPago(err error) (int, string, string) {
 	case errors.Is(err, ledger.ErrCuentaCerrada):
 		return http.StatusUnprocessableEntity, "RECIPIENT_UNAVAILABLE",
 			"the recipient account cannot receive money"
+	case errors.Is(err, ledger.ErrCircuitoDeRevision):
+		return http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", ledger.ErrCircuitoDeRevision.Error()
 	// El segundo factor: desde 100.000 colones el pago pide un desafio
 	// verificado. Se verifica y se reintenta la misma peticion.
 	case errors.Is(err, transaction.ErrMFARequired):

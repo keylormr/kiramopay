@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/kiramopay/backend/internal/ledger"
 	"github.com/kiramopay/backend/internal/transaction"
 	"github.com/kiramopay/backend/internal/user"
 	"github.com/kiramopay/backend/pkg/identifier"
@@ -117,6 +118,18 @@ func (s *Service) resolverParticipantes(ctx context.Context, creatorID string, r
 			return ErrDuplicateParticipant
 		}
 		vistos[p.UserID] = true
+		// La cuota se paga con una transferencia, y la cuenta de revision no las
+		// tiene con las demas: la division entera se rechaza ahora, y no cuando
+		// la otra persona ya la vio y quiso pagar.
+		if s.tx != nil {
+			err := s.tx.MismoCircuito(ctx, creatorID, p.UserID)
+			if errors.Is(err, ledger.ErrCuentaCerrada) {
+				return ErrAccountNotFound
+			}
+			if err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }

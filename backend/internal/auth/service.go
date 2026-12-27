@@ -766,6 +766,9 @@ func (s *Service) ChangePassword(ctx context.Context, userID string, req *Change
 	if u.DemoLogin {
 		return ErrCuentaDeDemostracion
 	}
+	if u.CuentaRevision {
+		return user.ErrCuentaDeRevision
+	}
 	// Tope de intentos, como el login: sin el, con una sesion robada se podia
 	// probar la contrasena actual sin limite y, al acertar, cambiarla y
 	// quedarse con la cuenta. El intento se cuenta ANTES de mirar la
@@ -1049,7 +1052,9 @@ func (s *Service) ForgotPassword(ctx context.Context, identificador string, lc L
 	if cerr == nil {
 		u = s.resolveLoginUser(ctx, kind, canonical)
 	}
-	if u == nil {
+	// La cuenta con la que revisan las tiendas no recupera su contrasena: la fija
+	// el servidor. Se contesta igual que si no existiera.
+	if u == nil || u.CuentaRevision {
 		// Burn equivalent CPU so timing doesn't leak existence.
 		hash.DummyVerify()
 		return "", nil

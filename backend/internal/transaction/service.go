@@ -707,6 +707,15 @@ func (s *Service) MerchantBalance(ctx context.Context, merchantID, currency stri
 	return s.ledger.MerchantBalance(ctx, merchantID, currency)
 }
 
+// MismoCircuito dice si una persona le puede mover dinero a otra: las dos del
+// circuito de revision, o ninguna. Ver ledger.Engine.MismoCircuito.
+func (s *Service) MismoCircuito(ctx context.Context, deQuien, aQuien string) error {
+	if s == nil {
+		return nil // sin motor de transferencias no hay dinero que separar
+	}
+	return s.ledger.MismoCircuito(ctx, ledger.Account{UserID: deQuien}, ledger.Account{UserID: aQuien})
+}
+
 // WithdrawMerchantToUser moves money from a shop's balance into the owner's
 // personal wallet: debit the merchant account, credit the user wallet. The
 // engine updates the user's balance cache from the credit leg.
@@ -1038,6 +1047,14 @@ func (s *Service) TransferirOReconocer(ctx context.Context, req *CreateTransferR
 		if err != nil {
 			return nil, nil, false, fmt.Errorf("receiver wallet not found")
 		}
+	}
+
+	// El dinero de prueba de la cuenta de revision no sale de su circuito, ni
+	// entra el de nadie mas. Lo decide el asiento; aqui se rechaza antes de
+	// dejarle a la otra persona una fila fallida en su historial.
+	if err := s.ledger.MismoCircuito(ctx, ledger.Account{UserID: req.FromUserID},
+		ledger.Account{UserID: req.ToUserID, MerchantID: req.ToMerchantID}); err != nil {
+		return nil, nil, false, err
 	}
 
 	// The payer only funds the fee when it is payer-absorbed; in the merchant

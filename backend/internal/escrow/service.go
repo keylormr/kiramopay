@@ -149,6 +149,16 @@ func (s *Service) Create(ctx context.Context, buyerID string, req *CreateRequest
 	if req.SellerID == buyerID {
 		return nil, ErrContraparteEsUnoMismo
 	}
+	// Se decide aqui y no al fondear: el dinero pasa por SYSTEM:ESCROW, asi que
+	// cada asiento toca a una sola de las dos partes y el libro no ve que son de
+	// circuitos distintos. La marca de la cuenta de revision no cambia nunca: un
+	// acuerdo que nace bien sigue bien.
+	if err := s.ledger.MismoCircuito(ctx, ledger.Account{UserID: buyerID}, ledger.Account{UserID: req.SellerID}); err != nil {
+		if errors.Is(err, ledger.ErrCuentaCerrada) {
+			return nil, ErrVendedorSinCuenta
+		}
+		return nil, err
+	}
 	a, err := s.repo.Create(ctx, buyerID, req)
 	if err != nil {
 		return nil, fmt.Errorf("create agreement: %w", err)

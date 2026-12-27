@@ -148,6 +148,10 @@ type Posting struct {
 	//   - Devolver error aborta el asiento entero. Es el punto: si la fila del
 	//     modulo no se puede escribir, el dinero no se mueve.
 	EnLaMismaTx func(ctx context.Context, tx pgx.Tx) error
+
+	// EmisionDeRevision marca la unica entrada de dinero de prueba a las cuentas
+	// de revision (ver revision.go). Solo la usa internal/revision.
+	EmisionDeRevision bool
 }
 
 // Engine writes Postings atomically. It also maintains the wallets balance
@@ -398,6 +402,12 @@ func (e *Engine) postOnce(ctx context.Context, p *Posting) (string, error) {
 		); err != nil {
 			return "", fmt.Errorf("lock merchant account %s/%s: %w", k.merchantID, k.currency, err)
 		}
+	}
+
+	// El dinero de prueba de las cuentas de revision no sale de ellas, ni entra
+	// el de nadie mas (revision.go).
+	if err := exigirCircuito(ctx, tx, p); err != nil {
+		return "", err
 	}
 
 	postingID := uuid.New().String()
@@ -697,6 +707,9 @@ func validatePosting(p *Posting) error {
 		}
 		if e.Currency == "" {
 			return errors.New("entry currency required")
+		}
+		if (e.Account.SystemCode == SystemReviewCRC || e.Account.SystemCode == SystemReviewUSD) && !p.EmisionDeRevision {
+			return ErrCircuitoDeRevision
 		}
 		sign := int64(1)
 		if e.Side == Credit {

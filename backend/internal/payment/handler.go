@@ -47,6 +47,8 @@ func responderRechazo(w http.ResponseWriter, err error, generico string) {
 			transaction.ErrSaldoInsuficiente.Error()},
 		{ledger.ErrInsufficientFunds, http.StatusUnprocessableEntity, "INSUFFICIENT_BALANCE",
 			transaction.ErrSaldoInsuficiente.Error()},
+		{ledger.ErrCircuitoDeRevision, http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED",
+			ledger.ErrCircuitoDeRevision.Error()},
 		{transaction.ErrDailyLimitExceeded, http.StatusUnprocessableEntity, "DAILY_LIMIT_EXCEEDED",
 			transaction.ErrDailyLimitExceeded.Error()},
 		{transaction.ErrMonthlyLimitExceeded, http.StatusUnprocessableEntity, "MONTHLY_LIMIT_EXCEEDED",

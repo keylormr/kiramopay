@@ -33,6 +33,7 @@ func ReservaYPasivo(ctx context.Context, pool *pgxpool.Pool) (map[string]SaldoDe
 		       COALESCE(SUM(CASE WHEN type IN ('user_wallet', 'merchant_wallet')
 		                           OR code LIKE 'SYSTEM:SAVINGS:%'
 		                           OR code LIKE 'SYSTEM:ESCROW:%'
+		                           OR code LIKE 'SYSTEM:REVIEW:%'
 		                         THEN balance_minor ELSE 0 END), 0) AS pasivo,
 		       COALESCE(SUM(CASE WHEN type = 'reserve' THEN balance_minor ELSE 0 END), 0) AS reserva
 		  FROM ledger_account_balances

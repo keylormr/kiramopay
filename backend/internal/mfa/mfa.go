@@ -62,10 +62,18 @@ func (s *Service) audita(userID, action, risk string) {
 // PhoneLookup resolves a user's E.164 phone for step-up code delivery.
 type PhoneLookup func(ctx context.Context, userID string) (string, error)
 
+// Desde estos montos, inclusive, una operacion pide el segundo factor. La
+// cuenta con la que revisan las tiendas tiene menos que esto en cada moneda a
+// proposito (internal/revision): quien revisa no puede recibir un codigo.
+const (
+	UmbralCRC int64 = 10_000_000 // 100.000 CRC, en centimos
+	UmbralUSD int64 = 20_000     // 200 USD, en centavos
+)
+
 // Config knobs.
 type Config struct {
-	ThresholdCRCMinor int64         // default 10,000,000 centimos (100,000 CRC)
-	ThresholdUSDMinor int64         // default 20,000 cents (200 USD)
+	ThresholdCRCMinor int64         // default UmbralCRC
+	ThresholdUSDMinor int64         // default UmbralUSD
 	VerifyWindow      time.Duration // how long a verified challenge stays valid
 	// TOTPEncryptionKey encrypts authenticator secrets at rest. Any non-empty
 	// value works (it is hashed to a 32-byte AES-256 key); derive it from
@@ -84,10 +92,10 @@ func NewService(db *pgxpool.Pool, cfg *Config) *Service {
 		cfg = &Config{}
 	}
 	if cfg.ThresholdCRCMinor <= 0 {
-		cfg.ThresholdCRCMinor = 10_000_000
+		cfg.ThresholdCRCMinor = UmbralCRC
 	}
 	if cfg.ThresholdUSDMinor <= 0 {
-		cfg.ThresholdUSDMinor = 20_000
+		cfg.ThresholdUSDMinor = UmbralUSD
 	}
 	if cfg.VerifyWindow <= 0 {
 		cfg.VerifyWindow = 5 * time.Minute

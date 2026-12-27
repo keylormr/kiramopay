@@ -145,6 +145,13 @@ type ServerConfig struct {
 	// sepa el nombre de usuario de una cuenta marcada entra desde internet.
 	DemoLoginEnabled bool
 
+	// ReviewUsername y ReviewPassword son el acceso de los equipos que revisan la
+	// app en Google Play y App Store (internal/revision). Con los dos valores la
+	// cuenta queda encendida; si falta cualquiera, apagada. No tienen valor de
+	// fabrica a proposito: el repo es publico.
+	ReviewUsername string // REVIEW_ACCOUNT_USERNAME
+	ReviewPassword string // REVIEW_ACCOUNT_PASSWORD
+
 	// RequirePhoneVerification gates registration on a verified phone OTP.
 	// Keep false until an SMS provider can deliver the code.
 	RequirePhoneVerification bool
@@ -226,6 +233,8 @@ func Load() *Config {
 			WriteTimeout:             time.Duration(getEnvInt("SERVER_WRITE_TIMEOUT", 10)) * time.Second,
 			RequirePhoneVerification: getEnv("REQUIRE_PHONE_VERIFICATION", "false") == "true",
 			DemoLoginEnabled:         getEnv("DEMO_LOGIN_ENABLED", "false") == "true",
+			ReviewUsername:           getEnv("REVIEW_ACCOUNT_USERNAME", ""),
+			ReviewPassword:           getEnv("REVIEW_ACCOUNT_PASSWORD", ""),
 		},
 		Database: DatabaseConfig{
 			Host:             getEnv("DB_HOST", "localhost"),
