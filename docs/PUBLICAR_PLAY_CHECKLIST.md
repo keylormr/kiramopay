@@ -77,9 +77,11 @@ textos.
    prueba reutilizables y válidas desde cualquier ubicación, y que se pueda saltar
    la verificación en dos pasos o la contraseña de un solo uso
    ([requisitos](https://support.google.com/googleplay/android-developer/answer/15748846)).
-   El registro de KiramoPay usa OTP y el envío de dinero MFA por encima de un
-   umbral, así que hace falta una cuenta de revisión dedicada, nunca una de
-   producción, y definir cómo se salta el OTP. Decisión técnica pendiente. [Repo]
+   **Resuelto en el repositorio:** una cuenta propia, con contraseña y dinero de prueba
+   que no sale de su circuito. Entra sin OTP y su saldo no llega al monto que pide MFA.
+   Falta que el titular ponga `REVIEW_ACCOUNT_USERNAME` y `REVIEW_ACCOUNT_PASSWORD` en
+   Render. Detalle y textos para las tiendas en
+   [CUENTA_DE_REVISION.md](CUENTA_DE_REVISION.md). [Repo + Usuario]
 5. **Afirmaciones regulatorias de la ficha y declaración financiera.** Ver
    [FICHA_PLAY.md, sección 3](FICHA_PLAY.md#3-afirmaciones-regulatorias-para-revisión-del-usuario-y-su-abogado). [Legal]
 6. **Firma compartida entre el APK y Play.** Android trata como incompatibles dos
@@ -194,8 +196,10 @@ El panel de control de la consola muestra las tareas que le toquen a esta app.
 - [ ] **Política de privacidad.** URL pública y activa que aplique a la app. [Repo: tarea de privacidad]
 - [ ] **Anuncios.** Declarar si la app contiene anuncios.
 - [ ] **Detalles de inicio de sesión.** La app exige cuenta: cargar las credenciales de la
-      cuenta de revisión (hasta cinco juegos de instrucciones), en inglés, reutilizables y
-      sin OTP (bloqueo 4). Nunca credenciales de un usuario real.
+      cuenta de revisión (bloqueo 4) y el texto en inglés de
+      [CUENTA_DE_REVISION.md](CUENTA_DE_REVISION.md#texto-para-google-play). Antes de
+      enviarla, entrar con ella desde un teléfono donde nunca se haya usado. Nunca
+      credenciales de un usuario real.
 - [ ] **Público objetivo y contenido.** Declarar el grupo de edad.
 - [ ] **Clasificación de contenido.** Cuestionario IARC en la página de Contenido de la
       app; sin cuestionario la app queda sin clasificar
@@ -326,7 +330,7 @@ Antes de enviar:
 | Gráfico de funciones y capturas | x | | |
 | API 36 y desactivar la actualización por fuera de Play | | x | |
 | Eliminación de cuenta y política de privacidad (URL) | | x | |
-| Cuenta de revisión sin OTP | | x | |
+| Cuenta de revisión sin OTP | x (las dos variables en Render) | x | |
 | `assetlinks.json` con la huella real | x (huella) | x (archivo) | |
 | Declaración de funciones financieras y categorías cripto | x | | x |
 | Afirmaciones regulatorias de la ficha y países de distribución | x | | x |
