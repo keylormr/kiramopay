@@ -29,10 +29,11 @@ import (
 	"github.com/kiramopay/backend/internal/user"
 	"github.com/kiramopay/backend/internal/wallet"
 	jwtpkg "github.com/kiramopay/backend/pkg/jwt"
+	"github.com/kiramopay/backend/pkg/validator"
 )
 
 const (
-	telefonoDePersona = "88885678" // testutil.SeedTestUser2
+	telefonoDePersona = "+50688885678" // testutil.SeedTestUser2
 	objetivoCRC       = int64(8_000_000)
 	objetivoUSD       = int64(10_000)
 )
@@ -307,7 +308,7 @@ func TestTelefonoDelContactoOcupado_SeCreaConOtro(t *testing.T) {
 	ctx := context.Background()
 	if _, err := m.pool.Exec(ctx, `
 		UPDATE users SET phone_enc = fn_pii_encrypt($2), phone_hash = fn_pii_hmac($2) WHERE id = $1`,
-		m.persona, "+506"+telefonoDeContacto); err != nil {
+		m.persona, telefonoDeContacto); err != nil {
 		t.Fatal(err)
 	}
 	if err := m.servicio(usuarioDePrueba, contrasenaDePrueba).Aplicar(ctx); err != nil {
@@ -317,7 +318,7 @@ func TestTelefonoDelContactoOcupado_SeCreaConOtro(t *testing.T) {
 	if err := m.pool.QueryRow(ctx, `SELECT phone FROM sinpe_contacts WHERE user_id = $1`, CuentaID).Scan(&otro); err != nil {
 		t.Fatal(err)
 	}
-	if otro == telefonoDeContacto || len(otro) != 8 {
+	if otro == telefonoDeContacto || validator.ValidatePhone(otro) != nil {
 		t.Fatalf("el contacto quedo guardado con %q", otro)
 	}
 	if err := m.enviar(CuentaID, otro, 1_000); err != nil {
@@ -374,7 +375,7 @@ func (m *montaje) pagarQR(paga, datos string, monto int64) error {
 func (m *montaje) dividir(creador, telefono string) (string, error) {
 	g, _, err := m.split.CreateSplit(context.Background(), creador, &splitpay.CreateSplitRequest{
 		Title: "Lunch", TotalAmount: 20_000, Currency: "CRC", SplitType: "equal",
-		Participants: []splitpay.ParticipantReq{{UserPhone: "+506" + telefono}},
+		Participants: []splitpay.ParticipantReq{{UserPhone: telefono}},
 	})
 	if err != nil {
 		return "", err
@@ -477,7 +478,7 @@ func (m *montaje) pagarCuotaDe(ctx context.Context, creador, paga string) error 
 	if err := m.pool.QueryRow(ctx, `SELECT fn_pii_decrypt(phone_enc) FROM users WHERE id = $1`, paga).Scan(&telefono); err != nil {
 		return err
 	}
-	id, err := m.dividir(creador, telefono[len("+506"):])
+	id, err := m.dividir(creador, telefono)
 	if err != nil {
 		return err
 	}

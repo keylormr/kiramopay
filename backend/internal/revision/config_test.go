@@ -90,7 +90,7 @@ func TestLaIdentidadDePruebaNoEsDeNadie(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if verr := validator.ValidatePhone(p); verr != nil || !strings.HasPrefix(p, "+506800") || p == "+506"+telefonoDeContacto {
+		if verr := validator.ValidatePhone(p); verr != nil || !strings.HasPrefix(p, "+506800") || p == telefonoDeContacto {
 			t.Fatalf("telefono %q: %v", p, verr)
 		}
 		cedulas[c], telefonos[p] = true, true

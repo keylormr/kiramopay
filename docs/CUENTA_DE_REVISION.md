@@ -110,7 +110,7 @@ WHAT YOU CAN TRY
 5. Savings goals: Home, Goals.
 
 DELETING THE ACCOUNT
-Profile, Security, Delete my account. As with any wallet, the balance must be zero first: withdraw any goal, send all the colones to 8000-0092 and pay all the dollars to the US dollar code above. You can then complete the request with the password.
+Profile, Security, Delete my account. As with any wallet, the balance must be zero first: withdraw any goal, send all the colones to 8000-0092 and pay all the dollars to the US dollar code above. You can then complete the request: type the confirmation word and the password, enter an email address for the written reply, and accept the 30-day term.
 
 GOOD TO KNOW
 - Buying crypto, bill payments and mobile top-ups are not available yet, and the app says so on those screens.

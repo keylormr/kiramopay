@@ -58,7 +58,7 @@ const (
 const (
 	nombreDelContacto  = "Test Contact"
 	nombreDelComercio  = "Test Store"
-	telefonoDeContacto = "80000092"
+	telefonoDeContacto = "+50680000092"
 )
 
 // objetivos es el dinero de prueba que existe en cada moneda, en centimos y en
@@ -176,7 +176,7 @@ func (s *Service) crear(ctx context.Context) error {
 // tiendas o, si alguien ya se registro con el, otro al azar. Es un numero que se
 // lee en el repo: no puede depender de el que la cuenta exista.
 func (s *Service) telefonoLibreParaElContacto(ctx context.Context, tx pgx.Tx) (string, error) {
-	telefono := "+506" + telefonoDeContacto
+	telefono := telefonoDeContacto
 	var ocupado bool
 	if err := tx.QueryRow(ctx,
 		`SELECT EXISTS (SELECT 1 FROM users WHERE phone_hash = fn_pii_hmac($1))`, telefono,
@@ -196,11 +196,13 @@ func (s *Service) telefonoLibreParaElContacto(ctx context.Context, tx pgx.Tx) (s
 }
 
 // guardarContacto deja al contacto de prueba entre los contactos de quien
-// revisa, para que no tenga que escribir un telefono. Si lo borro, vuelve.
+// revisa, para que no tenga que escribir un telefono. Si lo borro, vuelve. Va
+// con el +506, como los que guarda la app: con otra forma, agregarlo a mano lo
+// dejaria dos veces.
 func (s *Service) guardarContacto(ctx context.Context) error {
 	_, err := s.pool.Exec(ctx, `
 		INSERT INTO sinpe_contacts (user_id, phone, name, is_favorite)
-		SELECT $1::uuid, regexp_replace(fn_pii_decrypt(phone_enc), '^\+506', ''), $3::text, true
+		SELECT $1::uuid, fn_pii_decrypt(phone_enc), $3::text, true
 		  FROM users WHERE id = $2
 		ON CONFLICT (user_id, phone) DO NOTHING`,
 		CuentaID, ContactoID, nombreDelContacto)
