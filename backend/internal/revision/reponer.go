@@ -19,26 +19,30 @@ import (
 // encontraria la billetera vacia, tres metas de ahorro ajenas o la cuenta en
 // proceso de eliminacion.
 //
-// Devuelve false sin tocar nada si la cuenta no existe, si esta bloqueada o si
-// hay alguien usandola. No crea dinero: devuelve a la cuenta el que ya estaba en
-// el circuito.
+// Devuelve false sin tocar nada si la cuenta no existe, si esta apagada o
+// bloqueada, o si hay alguien usandola. No crea dinero: devuelve a la cuenta el
+// que ya estaba en el circuito.
 func (s *Service) Reponer(ctx context.Context) (bool, error) {
 	var status string
-	var enUso bool
+	var enUso, apagada bool
 	err := s.pool.QueryRow(ctx, `
 		SELECT COALESCE(u.status, 'active'),
 		       EXISTS (SELECT 1 FROM refresh_tokens r
-		                WHERE r.user_id = u.id AND r.issued_at > LOCALTIMESTAMP - make_interval(secs => $2))
+		                WHERE r.user_id = u.id AND r.issued_at > LOCALTIMESTAMP - make_interval(secs => $2)),
+		       `+sqlLibroCerrado+`
 		  FROM users u WHERE u.id = $1 AND u.cuenta_revision`,
 		CuentaID, s.inactividad.Seconds(),
-	).Scan(&status, &enUso)
+	).Scan(&status, &enUso, &apagada)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil
 	}
 	if err != nil {
 		return false, fmt.Errorf("leer la cuenta de revision: %w", err)
 	}
-	if enUso || (status != "active" && status != "pending_deletion") {
+	// Lo de apagada no lo dice siempre el estado: si alguien la desbloquea desde el
+	// panel, vuelve a estar activa o en proceso de eliminacion. Reabrir el libro
+	// es solo de encender.
+	if enUso || apagada || (status != "active" && status != "pending_deletion") {
 		return false, nil
 	}
 

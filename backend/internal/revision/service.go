@@ -196,14 +196,16 @@ type estado struct {
 	motivoDeBloqueo  string
 	usuario          string
 	hashDeContrasena string
+	libroCerrado     bool
 }
 
 func (s *Service) leer(ctx context.Context) (estado, error) {
 	e := estado{existe: true}
 	err := s.pool.QueryRow(ctx, `
-		SELECT COALESCE(status, 'active'), COALESCE(blocked_reason, ''), COALESCE(username, ''), password_hash
+		SELECT COALESCE(status, 'active'), COALESCE(blocked_reason, ''), COALESCE(username, ''), password_hash,
+		       `+sqlLibroCerrado+`
 		  FROM users WHERE id = $1 AND cuenta_revision`, CuentaID,
-	).Scan(&e.status, &e.motivoDeBloqueo, &e.usuario, &e.hashDeContrasena)
+	).Scan(&e.status, &e.motivoDeBloqueo, &e.usuario, &e.hashDeContrasena, &e.libroCerrado)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return estado{}, nil
 	}
@@ -213,6 +215,9 @@ func (s *Service) leer(ctx context.Context) (estado, error) {
 	return e, nil
 }
 
+// apagar cierra la entrada y despues el libro (libro.go). El orden importa: con
+// la entrada cerrada ya nadie mueve nada, y lo retenido solo se puede devolver
+// mientras las cuentas reciben.
 func (s *Service) apagar(ctx context.Context) error {
 	e, err := s.leer(ctx)
 	if err != nil || !e.existe {
@@ -223,13 +228,28 @@ func (s *Service) apagar(ctx context.Context) error {
 			return fmt.Errorf("apagar la cuenta de revision: %w", err)
 		}
 		s.auditar("review_account_disabled")
-		s.log.Info("cuenta de revision de las tiendas apagada")
 	}
 	// La marca se pone tambien cuando ya estaba bloqueada: un reinicio de Redis
 	// pudo llevarsela.
 	if err := s.o.Sesiones.MarkUserBlocked(ctx, CuentaID); err != nil {
 		s.log.Warn("cuenta de revision apagada sin marca de bloqueo", "error", err.Error())
 	}
+	// Un acuerdo que venciera con las cuentas cerradas no se podria liquidar: el
+	// barrido de escrow lo intentaria cada minuto y anotaria el fallo cada vez.
+	if err := s.cerrarAcuerdos(ctx); err != nil {
+		// Con el libro ya cerrado no se arregla reintentando: se recupera al
+		// encender. Cualquier otro fallo si, y el barrido vuelve a intentarlo.
+		if !errors.Is(err, ledger.ErrCuentaCerrada) {
+			return err
+		}
+		s.log.Warn("cuenta de revision apagada con dinero de prueba retenido en acuerdos", "error", err.Error())
+	}
+	if err := s.cerrarLibro(ctx); err != nil {
+		return err
+	}
+	// En cada arranque, no solo la primera vez: es lo que hay que ver en el
+	// registro antes de volver a una version anterior.
+	s.log.Info("cuenta de revision de las tiendas apagada")
 	return nil
 }
 
@@ -264,6 +284,11 @@ func (s *Service) encender(ctx context.Context) error {
 		}
 		if e.status == "blocked" {
 			if e.motivoDeBloqueo != motivoApagada {
+				// El libro sigue la configuracion y no el bloqueo del panel: el dia
+				// que lo quiten, la cuenta tiene que servir.
+				if err := s.abrirLibro(ctx); err != nil {
+					return err
+				}
 				s.log.Warn("la cuenta de revision esta bloqueada desde el panel y sigue asi: las tiendas no pueden entrar",
 					"motivo", e.motivoDeBloqueo)
 				return nil
@@ -278,6 +303,18 @@ func (s *Service) encender(ctx context.Context) error {
 			}
 			s.auditar("review_account_enabled")
 			s.log.Info("cuenta de revision de las tiendas encendida")
+		}
+		if e.status == "blocked" || e.libroCerrado {
+			// Si se apago con una eliminacion en curso, sin el bloqueo vuelve a
+			// estarlo. Se cancela aqui: el que la pidio ya no esta. Mirar tambien el
+			// libro cubre el intento que se corto justo despues de desbloquearla.
+			if _, err := s.o.Eliminacion.Reactivar(ctx, CuentaID); err != nil {
+				return fmt.Errorf("reactivar la cuenta de revision: %w", err)
+			}
+		}
+		// Antes de emitir: a una cuenta cerrada no le entra dinero.
+		if err := s.abrirLibro(ctx); err != nil {
+			return err
 		}
 	}
 	if err := s.guardarContacto(ctx); err != nil {

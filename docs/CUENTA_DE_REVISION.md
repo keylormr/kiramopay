@@ -36,18 +36,19 @@ cambiarlo en los dos textos de abajo.
 ## Apagarla
 
 Borrar `REVIEW_ACCOUNT_PASSWORD` (o las dos) en Render y volver a desplegar. La cuenta
-queda bloqueada y sus sesiones se cierran. Para cambiar la contraseña se cambia el
-valor y se despliega: la anterior deja de servir. Si se cambia, hay que actualizarla
-también en las dos tiendas.
+queda bloqueada, sus sesiones se cierran, y ni ella ni `Test Contact` ni `Test Store`
+pueden recibir o enviar dinero. Volver a poner los valores y desplegar la deja como
+estaba, aunque se haya apagado con una eliminación de cuenta a medias.
+
+Para cambiar la contraseña se cambia el valor y se despliega: la anterior deja de servir.
+Si se cambia, hay que actualizarla también en las dos tiendas.
 
 **Antes de volver a una versión de la API anterior a esta cuenta**, apagarla, desplegar y
-comprobar que ya no entra; solo después, volver atrás. Lo que encierra el dinero de
-prueba está en el programa y no en la base: una versión anterior la dejaría entrar con su
-contraseña y mover ese dinero hacia cuentas de verdad.
-
-Apagarla cierra su entrada, pero `Test Contact` y `Test Store` siguen existiendo. Mientras
-corra una versión anterior, los dos aceptarían el pago de cualquier persona, y habría que
-devolvérselo a mano.
+comprobar dos cosas: que ya no entra, y que el registro del servidor dice
+`cuenta de revision de las tiendas apagada`. Solo después, volver atrás. Con la cuenta
+encendida, lo que encierra el dinero de prueba es el programa, y una versión anterior la
+dejaría entrar con su contraseña y mover ese dinero hacia cuentas de verdad. Apagada, las
+tres quedan cerradas en el libro contable, y eso las versiones anteriores sí lo respetan.
 
 ## Qué es y qué no puede hacer
 
