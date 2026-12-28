@@ -436,30 +436,33 @@ func (h *Handler) ChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.service.ChangePassword(r.Context(), userID, &req, loginContext(r)); err != nil {
-		// Cada rechazo con su codigo: la pantalla elige el texto por codigo, y
-		// con uno solo para todo decia "contrasena incorrecta" tambien cuando
-		// la actual era correcta.
-		switch {
-		case errors.Is(err, ErrCuentaDeDemostracion):
-			response.Error(w, http.StatusForbidden, "DEMO_ACCOUNT",
-				"una cuenta de demostracion no puede cambiar su contrasena")
-		case errors.Is(err, user.ErrCuentaDeRevision):
-			response.Error(w, http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", user.ErrCuentaDeRevision.Error())
-		case errors.Is(err, ErrContrasenaActualIncorrecta):
-			response.Error(w, http.StatusBadRequest, "CURRENT_PASSWORD_INVALID", err.Error())
-		case errors.Is(err, ErrContrasenaNuevaIgual):
-			response.Error(w, http.StatusBadRequest, "PASSWORD_UNCHANGED", err.Error())
-		case errors.Is(err, ErrCambioDeContrasenaEnPausa):
-			response.Error(w, http.StatusLocked, "PASSWORD_CHANGE_LOCKED",
-				"too many failed attempts; try again later")
-		default:
-			// Lo demas (la cuenta no se pudo leer, el hash, la transaccion) no
-			// es algo que la persona pueda corregir.
-			response.Error(w, http.StatusInternalServerError, "CHANGE_PASSWORD_FAILED", err.Error())
-		}
+		status, code, message := changePasswordErrorResponse(err)
+		response.Error(w, status, code, message)
 		return
 	}
 	response.JSON(w, http.StatusOK, map[string]string{"message": "Password changed successfully"})
+}
+
+// changePasswordErrorResponse traduce el error de Service.ChangePassword. Cada
+// rechazo con su codigo: la pantalla elige el texto por codigo, y con uno solo
+// para todo decia "contrasena incorrecta" tambien cuando la actual era correcta.
+func changePasswordErrorResponse(err error) (status int, code, message string) {
+	switch {
+	case errors.Is(err, ErrCuentaDeDemostracion):
+		return http.StatusForbidden, "DEMO_ACCOUNT", "una cuenta de demostracion no puede cambiar su contrasena"
+	case errors.Is(err, user.ErrCuentaDeRevision):
+		return http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", user.ErrCuentaDeRevision.Error()
+	case errors.Is(err, ErrContrasenaActualIncorrecta):
+		return http.StatusBadRequest, "CURRENT_PASSWORD_INVALID", err.Error()
+	case errors.Is(err, ErrContrasenaNuevaIgual):
+		return http.StatusBadRequest, "PASSWORD_UNCHANGED", err.Error()
+	case errors.Is(err, ErrCambioDeContrasenaEnPausa):
+		return http.StatusLocked, "PASSWORD_CHANGE_LOCKED", "too many failed attempts; try again later"
+	default:
+		// Lo demas (la cuenta no se pudo leer, el hash, la transaccion) no es
+		// algo que la persona pueda corregir.
+		return http.StatusInternalServerError, "CHANGE_PASSWORD_FAILED", err.Error()
+	}
 }
 
 // ForgotPassword issues a reset token. Response is constant ("OK") to prevent

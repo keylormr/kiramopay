@@ -17,6 +17,7 @@ import (
 	"github.com/kiramopay/backend/internal/cluster"
 	"github.com/kiramopay/backend/internal/escrow"
 	"github.com/kiramopay/backend/internal/ledger"
+	"github.com/kiramopay/backend/internal/loyalty"
 	"github.com/kiramopay/backend/internal/mfa"
 	"github.com/kiramopay/backend/internal/payout"
 	"github.com/kiramopay/backend/internal/qrpayment"
@@ -545,19 +546,23 @@ func TestAlCircuitoNoEntraNada(t *testing.T) {
 	m, _ := encendido(t)
 	antes := m.saldo(t, m.persona, "CRC")
 
-	intentos := map[string]error{
-		"SINPE al contacto":         m.enviar(m.persona, telefonoDeContacto, 1_000),
-		"QR personal del contacto":  m.pagarQR(m.persona, m.codigoPersonal(t, ContactoID), 1_000),
-		"QR personal de la cuenta":  m.pagarQR(m.persona, m.codigoPersonal(t, CuentaID), 1_000),
-		"QR del comercio de prueba": m.pagarQR(m.persona, QRDelComercioCRC, 1_000),
-	}
-	_, intentos["dividir con el contacto"] = m.dividir(m.persona, telefonoDeContacto)
-	_, intentos["acuerdo con el contacto"] = m.acordar(m.persona, ContactoID, "CRC", 1_000)
-	for nombre, err := range intentos {
-		if err == nil {
-			t.Errorf("%s: se acepto", nombre)
+	_, alDividir := m.dividir(m.persona, telefonoDeContacto)
+	_, alAcordar := m.acordar(m.persona, ContactoID, "CRC", 1_000)
+	// El motivo exacto: con "algun error" alcanzaria con que a la persona le
+	// faltara saldo. El telefono de la cuenta sirve para entrar, asi que por
+	// numero la respuesta es la de uno sin cuenta.
+	for nombre, c := range map[string]struct{ err, quiere error }{
+		"SINPE al contacto":         {m.enviar(m.persona, telefonoDeContacto, 1_000), sinpe.ErrRecipientNotUser},
+		"QR personal del contacto":  {m.pagarQR(m.persona, m.codigoPersonal(t, ContactoID), 1_000), ledger.ErrCuentaCerrada},
+		"QR personal de la cuenta":  {m.pagarQR(m.persona, m.codigoPersonal(t, CuentaID), 1_000), ledger.ErrCuentaCerrada},
+		"QR del comercio de prueba": {m.pagarQR(m.persona, QRDelComercioCRC, 1_000), ledger.ErrCuentaCerrada},
+		"dividir con el contacto":   {alDividir, splitpay.ErrAccountNotFound},
+		"acuerdo con el contacto":   {alAcordar, escrow.ErrVendedorSinCuenta},
+	} {
+		if !errors.Is(c.err, c.quiere) {
+			t.Errorf("%s: error = %v, se esperaba %v", nombre, c.err, c.quiere)
 		}
-		if errors.Is(err, ledger.ErrCircuitoDeRevision) {
+		if errors.Is(c.err, ledger.ErrCircuitoDeRevision) {
 			t.Errorf("%s: a una persona se le dijo que esa es la cuenta de revision", nombre)
 		}
 	}
@@ -566,11 +571,7 @@ func TestAlCircuitoNoEntraNada(t *testing.T) {
 	}
 	m.exigirTotal(t, "despues de los intentos")
 
-	// El telefono de la cuenta sirve para entrar: que nadie lo encuentre
-	// preguntando por numeros, ni por la consulta ni por el envio.
-	if err := intentos["SINPE al contacto"]; !errors.Is(err, sinpe.ErrRecipientNotUser) {
-		t.Errorf("SINPE al contacto: error = %v, se esperaba el de un numero sin cuenta", err)
-	}
+	// Y la consulta del nombre, que contesta lo mismo que el envio.
 	for quien, c := range map[string]struct {
 		pregunta, telefono string
 		seVe               bool
@@ -584,6 +585,63 @@ func TestAlCircuitoNoEntraNada(t *testing.T) {
 		if err != nil || d.Registered != c.seVe {
 			t.Errorf("%s: %+v, error = %v", quien, d, err)
 		}
+	}
+}
+
+// El cashback de un canje es dinero de la empresa: no entra al circuito, y el
+// rechazo no se lleva los puntos. Con el mismo premio y el mismo fondo una
+// persona si canjea: lo que frena es el candado y no otra cosa.
+func TestCanjearPuntos_SeRechazaYNoSeDescuentan(t *testing.T) {
+	m, _ := encendido(t)
+	ctx := context.Background()
+	const fondo, premioMinor, costo, tenia = int64(200_000), int64(50_000), int64(500), int64(1_000)
+
+	puntos := loyalty.NewService(loyalty.NewRepository(m.pool), &loyalty.Options{Ledger: m.libro})
+	puntos.UsarHistorial(m.tx)
+	if _, err := puntos.FondearPromociones(ctx, m.otra, fondo, "TRF-PRUEBA", "fondo-revision"); err != nil {
+		t.Fatal(err)
+	}
+	var premio string
+	if err := m.pool.QueryRow(ctx, `
+		INSERT INTO loyalty_rewards (name, category, points_cost, stock, active, cashback_minor)
+		VALUES ('Cashback 500', 'discount', $1, -1, TRUE, $2) RETURNING id::text`, costo, premioMinor).Scan(&premio); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{CuentaID, m.persona} {
+		if _, err := m.pool.Exec(ctx, `
+			INSERT INTO loyalty_accounts (user_id, total_points, available_points, lifetime_points)
+			VALUES ($1::uuid, $2, $2, $2)
+			ON CONFLICT (user_id) DO UPDATE SET available_points = EXCLUDED.available_points`, id, tenia); err != nil {
+			t.Fatal(err)
+		}
+	}
+	disponibles := func(id string) int64 {
+		return m.uno(t, `SELECT available_points::bigint FROM loyalty_accounts WHERE user_id = $1::uuid`, id)
+	}
+	canjear := func(id string) error {
+		_, err := puntos.RedeemReward(ctx, id, &loyalty.RedeemRewardRequest{RewardID: premio})
+		return err
+	}
+
+	if err := canjear(CuentaID); !errors.Is(err, ledger.ErrCircuitoDeRevision) {
+		t.Errorf("error = %v, se esperaba ErrCircuitoDeRevision", err)
+	}
+	if n := disponibles(CuentaID); n != tenia {
+		t.Errorf("le quedaron %d puntos de %d por un canje rechazado", n, tenia)
+	}
+	if n := m.uno(t, `SELECT COUNT(*) FROM loyalty_redemptions WHERE user_id = $1::uuid`, CuentaID); n != 0 {
+		t.Errorf("quedaron %d canjes anotados", n)
+	}
+	if n, err := puntos.SaldoPromociones(ctx); err != nil || n != fondo {
+		t.Errorf("el fondo de promociones quedo en %d (%v), se esperaba %d", n, err, fondo)
+	}
+	m.exigirTotal(t, "despues del canje rechazado")
+
+	if err := canjear(m.persona); err != nil {
+		t.Fatalf("una persona, con el mismo premio y el mismo fondo: %v", err)
+	}
+	if n := disponibles(m.persona); n != tenia-costo {
+		t.Errorf("a la persona le quedaron %d puntos, se esperaban %d", n, tenia-costo)
 	}
 }
 

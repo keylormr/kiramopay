@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -21,6 +22,19 @@ func TestRespuestaDelPago_LaCuentaDelCreadorEstaCerrada(t *testing.T) {
 	}
 	if strings.Contains(msg, ":") || strings.Contains(msg, "cerrada") {
 		t.Errorf("el mensaje arrastra el error interno: %q", msg)
+	}
+}
+
+// La cuenta de revision, al dividir y al pagar una cuota fuera de su circuito.
+func TestRechazos_LaCuentaDeRevision(t *testing.T) {
+	err := fmt.Errorf("settle split share: post ledger: %w", ledger.ErrCircuitoDeRevision)
+	if status, code, _ := respuestaDelPago(err); status != http.StatusForbidden || code != "REVIEW_ACCOUNT_LIMITED" {
+		t.Errorf("al pagar: %d %s, se esperaba 403 REVIEW_ACCOUNT_LIMITED", status, code)
+	}
+	rec := httptest.NewRecorder()
+	writeCreateSplitError(rec, err)
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), `"REVIEW_ACCOUNT_LIMITED"`) {
+		t.Errorf("al dividir: %d %s, se esperaba 403 REVIEW_ACCOUNT_LIMITED", rec.Code, rec.Body.String())
 	}
 }
 

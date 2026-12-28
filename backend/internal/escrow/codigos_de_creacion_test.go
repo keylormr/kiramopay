@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/kiramopay/backend/internal/ledger"
 )
 
 // Crear un acuerdo con el propio telefono, con monto cero o sin descripcion
@@ -53,6 +55,8 @@ func TestEscribirError_CodigosDeCrearAcuerdo(t *testing.T) {
 		// Lo que no tiene codigo propio sigue saliendo como antes.
 		{ErrInvalidRequest, http.StatusBadRequest, "INVALID_REQUEST"},
 		{ErrVendedorSinCuenta, http.StatusUnprocessableEntity, "ESCROW_SELLER_NOT_FOUND"},
+		// La cuenta de revision, fuera de su circuito.
+		{fmt.Errorf("fund: %w", ledger.ErrCircuitoDeRevision), http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED"},
 	}
 	h := &Handler{}
 	for _, c := range casos {

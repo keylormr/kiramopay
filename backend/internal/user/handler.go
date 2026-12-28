@@ -81,23 +81,24 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 
 	profile, err := h.service.UpdateProfile(r.Context(), userID, &req)
 	if err != nil {
-		if errors.Is(err, ErrCuentaDeDemostracion) {
-			response.Error(w, http.StatusForbidden, "DEMO_ACCOUNT",
-				"una cuenta de demostracion no puede cambiar sus datos")
-			return
-		}
-		if errors.Is(err, ErrCuentaDeRevision) {
-			response.Error(w, http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", ErrCuentaDeRevision.Error())
-			return
-		}
-		if errors.Is(err, ErrContrasenaRequerida) {
-			response.Error(w, http.StatusForbidden, "PASSWORD_REQUIRED",
-				"se requiere la contrasena vigente para cambiar el correo")
-			return
-		}
-		response.Error(w, http.StatusInternalServerError, "UPDATE_FAILED", err.Error())
+		estado, codigo, mensaje := respuestaDelPerfil(err)
+		response.Error(w, estado, codigo, mensaje)
 		return
 	}
 
 	response.JSON(w, http.StatusOK, profile)
+}
+
+// respuestaDelPerfil traduce el error de guardar el perfil a la respuesta.
+func respuestaDelPerfil(err error) (int, string, string) {
+	switch {
+	case errors.Is(err, ErrCuentaDeDemostracion):
+		return http.StatusForbidden, "DEMO_ACCOUNT", "una cuenta de demostracion no puede cambiar sus datos"
+	case errors.Is(err, ErrCuentaDeRevision):
+		return http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", ErrCuentaDeRevision.Error()
+	case errors.Is(err, ErrContrasenaRequerida):
+		return http.StatusForbidden, "PASSWORD_REQUIRED", "se requiere la contrasena vigente para cambiar el correo"
+	default:
+		return http.StatusInternalServerError, "UPDATE_FAILED", err.Error()
+	}
 }
