@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/kiramopay/backend/internal/ledger"
 	"github.com/kiramopay/backend/internal/transaction"
 	"github.com/shopspring/decimal"
 )
@@ -73,6 +74,9 @@ func TestResponderError_CodigosPropios(t *testing.T) {
 		{"saldo de activo, desde el gancho",
 			envuelto(fmt.Errorf("%w: BTC", ErrSaldoDeActivoInsuficiente)),
 			http.StatusUnprocessableEntity, "CRYPTO_INSUFFICIENT_BALANCE", "insufficient asset balance"},
+		{"la cuenta de revision, fuera de su circuito",
+			envuelto(ledger.ErrCircuitoDeRevision),
+			http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", ledger.ErrCircuitoDeRevision.Error()},
 		{"monto invalido",
 			fmt.Errorf("%w: at most 18 decimal places", ErrMontoInvalido),
 			http.StatusBadRequest, "CRYPTO_INVALID_AMOUNT", "invalid amount: at most 18 decimal places"},

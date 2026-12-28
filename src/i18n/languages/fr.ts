@@ -49,6 +49,7 @@ const fr: TranslationKeys = {
   error: 'Erreur',
   err_network: 'Impossible de joindre KiramoPay. Vérifiez votre connexion et réessayez.',
   err_llave_reutilizada: "Cette opération a déjà été effectuée avec d'autres informations. Vérifiez vos transactions avant de réessayer.",
+  err_review_account: 'Ceci est un compte de vérification avec de l’argent de test : il ne fonctionne qu’avec le contact et le commerce de test, et son profil et son mot de passe ne peuvent pas être modifiés.',
   err_session_expired: 'Votre session a expiré. Reconnectez-vous.',
   err_session_unconfirmed: 'Impossible de confirmer votre session. Vérifiez votre connexion et réessayez dans un instant.',
   err_rate_limited: 'Trop de requêtes. Patientez un instant et réessayez.',

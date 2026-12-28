@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/kiramopay/backend/internal/ledger"
 	"github.com/kiramopay/backend/internal/middleware"
 	"github.com/kiramopay/backend/internal/transaction"
 	"github.com/kiramopay/backend/pkg/response"
@@ -111,6 +112,8 @@ func (h *Handler) writeError(w http.ResponseWriter, err error) {
 		response.Error(w, http.StatusUnprocessableEntity, "INSUFFICIENT_BALANCE", "insufficient balance")
 	case errors.Is(err, ErrMFARequired):
 		response.Error(w, http.StatusPreconditionRequired, "MFA_REQUIRED", "verified MFA challenge required for this amount")
+	case errors.Is(err, ledger.ErrCircuitoDeRevision):
+		response.Error(w, http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", ledger.ErrCircuitoDeRevision.Error())
 	case errors.Is(err, ErrInvalidRequest):
 		response.Error(w, http.StatusBadRequest, "INVALID_REQUEST", "invalid request")
 	// Los topes no tenian traduccion: un payout frenado por el tope diario

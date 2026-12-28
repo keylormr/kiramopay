@@ -107,6 +107,8 @@ func TestResponderError_LosRechazosDeLaTransferenciaTienenCodigoPropio(t *testin
 		{ledger.ErrInsufficientFunds, http.StatusUnprocessableEntity, "INSUFFICIENT_BALANCE"},
 		// Quien cobra pidio eliminar su cuenta: el asiento se rechazo limpio.
 		{ledger.ErrCuentaCerrada, http.StatusUnprocessableEntity, "RECIPIENT_UNAVAILABLE"},
+		// La cuenta de revision, fuera de su circuito.
+		{ledger.ErrCircuitoDeRevision, http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED"},
 		{transaction.ErrDailyLimitExceeded, http.StatusUnprocessableEntity, "DAILY_LIMIT_EXCEEDED"},
 		{transaction.ErrMonthlyLimitExceeded, http.StatusUnprocessableEntity, "MONTHLY_LIMIT_EXCEEDED"},
 		{transaction.ErrBloqueadoPorRiesgo, http.StatusBadRequest, "TRANSFER_BLOCKED"},

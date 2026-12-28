@@ -121,9 +121,14 @@ const idCero = "00000000-0000-0000-0000-000000000000"
 // Recorre por id y por paginas, no "las mas viejas primero": una cuenta que no
 // se puede cerrar seguiria siendo la mas vieja en cada pasada, y con un lote
 // entero de ellas ninguna otra se cerraria nunca.
+//
+// La cuenta con la que revisan las tiendas queda afuera: quien revisa puede
+// probar la eliminacion, y despues se restaura sola (internal/revision). Si se
+// cerrara, la siguiente revision se quedaria sin credenciales.
 func (s *Service) CerrarVencidas(ctx context.Context, now time.Time, limite int) (int, error) {
 	return s.barrer(ctx, now, limite, `SELECT id::text FROM users
 		 WHERE deletion_requested_at IS NOT NULL AND deleted_at IS NULL AND deletion_due_at <= $1
+		   AND NOT cuenta_revision
 		   AND id > $2::uuid
 		 ORDER BY id
 		 LIMIT $3`, s.cerrarUna)

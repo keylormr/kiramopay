@@ -49,6 +49,7 @@ const es: TranslationKeys = {
   error: 'Error',
   err_network: 'No pudimos conectar con KiramoPay. Revisa tu conexión e intenta de nuevo.',
   err_llave_reutilizada: 'Esa operación ya se hizo con otros datos. Revisa tus transacciones antes de intentar de nuevo.',
+  err_review_account: 'Esta es una cuenta de revisión con dinero de prueba: solo funciona con el contacto y el comercio de prueba, y su perfil y su contraseña no se pueden cambiar.',
   err_session_expired: 'Tu sesión venció. Vuelve a iniciar sesión.',
   err_session_unconfirmed: 'No pudimos confirmar tu sesión. Revisa tu conexión e intenta de nuevo en un momento.',
   err_rate_limited: 'Demasiadas solicitudes. Espera un momento e intenta de nuevo.',

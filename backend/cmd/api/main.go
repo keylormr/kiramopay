@@ -52,6 +52,7 @@ import (
 	"github.com/kiramopay/backend/internal/qrpayment"
 	"github.com/kiramopay/backend/internal/reconcile"
 	"github.com/kiramopay/backend/internal/recurring"
+	"github.com/kiramopay/backend/internal/revision"
 	"github.com/kiramopay/backend/internal/salud"
 	"github.com/kiramopay/backend/internal/savings"
 	"github.com/kiramopay/backend/internal/sinpe"
@@ -321,8 +322,8 @@ func main() {
 
 	// ── MFA service ──────────────────────────────────────────────────────
 	mfaSvc := mfa.NewService(pool, &mfa.Config{
-		ThresholdCRCMinor: 10_000_000, // 100,000 CRC
-		ThresholdUSDMinor: 20_000,     // 200 USD
+		ThresholdCRCMinor: mfa.UmbralCRC,
+		ThresholdUSDMinor: mfa.UmbralUSD,
 		VerifyWindow:      5 * time.Minute,
 		// Authenticator secrets are encrypted at rest with a key derived from
 		// JWT_SECRET. The domain prefix keeps this AES key distinct from the
@@ -813,6 +814,37 @@ func main() {
 	accountDeletionPollerCtx, accountDeletionPollerCancel := context.WithCancel(context.Background())
 	defer accountDeletionPollerCancel()
 	go accountDeletionPoller.Run(accountDeletionPollerCtx)
+
+	// ── Cuenta de revision de las tiendas ────────────────────────────────
+	// Se enciende o se apaga segun REVIEW_ACCOUNT_USERNAME y
+	// REVIEW_ACCOUNT_PASSWORD ANTES de atender a nadie: si el dueno borro la
+	// contrasena, la cuenta ya no entra con esta version. Un fallo no frena el
+	// arranque: el barrido vuelve a intentar cada medio minuto hasta que salga.
+	// Despues, el mismo barrido la deja lista para la siguiente revision cuando
+	// nadie la esta usando.
+	reviewService := revision.NewService(pool, revision.Config{
+		Usuario:    cfg.Server.ReviewUsername,
+		Contrasena: cfg.Server.ReviewPassword,
+	}, revision.Options{
+		Libro:       ledgerEngine,
+		Sesiones:    authRepo,
+		Eliminacion: accountDeletionService,
+		Ahorros:     savingsService,
+		Acuerdos:    escrowService,
+		Historial:   txService,
+		AuditLogger: auditLogger,
+		Logger:      logger,
+	})
+	reviewCtx, reviewCancel := context.WithTimeout(context.Background(), 30*time.Second)
+	reviewAplicada, err := reviewService.AplicarConTurno(reviewCtx)
+	reviewCancel()
+	if err != nil {
+		log.Printf("Warning: cuenta de revision: %v", err)
+	}
+	reviewPoller := revision.NewPoller(reviewService, 5*time.Minute, reviewAplicada && err == nil)
+	reviewPollerCtx, reviewPollerCancel := context.WithCancel(context.Background())
+	defer reviewPollerCancel()
+	go reviewPoller.Run(reviewPollerCtx)
 
 	qrChargePoller := qrpayment.NewPoller(qrService, pool, 60*time.Second, logger)
 	qrChargePollerCtx, qrChargePollerCancel := context.WithCancel(context.Background())

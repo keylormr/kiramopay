@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/kiramopay/backend/internal/ledger"
 	"github.com/kiramopay/backend/internal/middleware"
 	"github.com/kiramopay/backend/pkg/response"
 )
@@ -191,6 +192,9 @@ func (h *Handler) writeError(w http.ResponseWriter, err error) {
 	case errors.Is(err, ErrPlazoVencido):
 		response.Error(w, http.StatusConflict, "ESCROW_DEADLINE_PASSED",
 			"the deadline for this step has passed")
+	case errors.Is(err, ledger.ErrCircuitoDeRevision):
+		response.Error(w, http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED",
+			ledger.ErrCircuitoDeRevision.Error())
 	case errors.Is(err, ErrVendedorSinCuenta):
 		response.Error(w, http.StatusUnprocessableEntity, "ESCROW_SELLER_NOT_FOUND",
 			"that number does not have a KiramoPay account")

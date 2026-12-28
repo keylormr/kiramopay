@@ -97,6 +97,11 @@ func (h *Handler) ProofOfReserves(w http.ResponseWriter, r *http.Request) {
 			WHERE type IN ('user_wallet', 'merchant_wallet')
 			   OR code LIKE 'SYSTEM:SAVINGS:%'
 			   OR code LIKE 'SYSTEM:ESCROW:%'
+			   -- El dinero de prueba con el que las tiendas revisan la app no se
+			   -- le debe a nadie. SYSTEM:REVIEW (migracion 093) esta en negativo
+			   -- por lo emitido, que es justo lo que hay en esas billeteras:
+			   -- sumarla lo resta.
+			   OR code LIKE 'SYSTEM:REVIEW:%'
 			GROUP BY currency
 		),
 		reserves AS (

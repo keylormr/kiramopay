@@ -32,6 +32,8 @@ func TestRespuestaDelRechazo(t *testing.T) {
 		// rechazo limpio, no es un envio sin confirmar.
 		{"la cuenta de quien recibe esta cerrada", envuelto(ledger.ErrCuentaCerrada),
 			http.StatusUnprocessableEntity, "RECIPIENT_UNAVAILABLE"},
+		{"la cuenta de revision envia fuera de su circuito", envuelto(ledger.ErrCircuitoDeRevision),
+			http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED"},
 		{"el tope mensual", envuelto(transaction.ErrMonthlyLimitExceeded),
 			http.StatusUnprocessableEntity, "MONTHLY_LIMIT_EXCEEDED"},
 		// Con codigo propio: SINPE_FAILED queda para el 500, que la pantalla

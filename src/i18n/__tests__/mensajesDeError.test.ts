@@ -72,5 +72,17 @@ describe('mensajesDeError', () => {
         mensajeDeRechazo({ code: 'SESSION_UNCONFIRMED', message: es.err_session_unconfirmed }, claves, 'budget_err_save', t),
       ).toBe(es.err_session_unconfirmed);
     });
+
+    // Lo puede devolver cualquier modulo que mueva dinero, y quien lo lee es el
+    // equipo de la tienda, con la app en ingles: ninguna pantalla lo tapa con su
+    // aviso generico ni muestra el texto del servidor.
+    it('el limite de la cuenta de revision sale traducido desde cualquier pantalla', () => {
+      fijarDiccionarioActivo(en);
+      const message = mensajeDelServidor(403, 'REVIEW_ACCOUNT_LIMITED', 'this account can only move test money');
+      expect(message).toBe(en.err_review_account);
+      expect(mensajeDeRechazo({ code: 'REVIEW_ACCOUNT_LIMITED', message }, claves, 'budget_err_save', t)).toBe(
+        en.err_review_account,
+      );
+    });
   });
 });

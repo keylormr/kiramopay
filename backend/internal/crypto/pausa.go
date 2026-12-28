@@ -5,6 +5,9 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/kiramopay/backend/internal/ledger"
+	"github.com/kiramopay/backend/internal/qrpayment"
 )
 
 // La pausa de compras.
@@ -51,6 +54,44 @@ func (s *Service) exigirComprasAbiertas(ctx context.Context, userID string) erro
 	return nil
 }
 
+// exigirDestinoPermitido junta los dos rechazos de un envio que dependen de
+// quien envia y quien recibe.
+//
+// Igual que exigirComprasAbiertas, va DESPUES de reconocer el reintento: el
+// envio que ya se hizo se contesta, porque no mueve nada nuevo.
+func (s *Service) exigirDestinoPermitido(ctx context.Context, deQuien, aQuien string) error {
+	if err := s.exigirMismoCircuito(ctx, deQuien, aQuien); err != nil {
+		return err
+	}
+	return s.exigirQueLaDemoNoSalga(ctx, deQuien, aQuien)
+}
+
+// exigirMismoCircuito es para el cripto lo que el candado del libro es para el
+// dinero (ledger/revision.go): la cuenta con la que revisan las tiendas solo
+// envia y recibe dentro de su circuito. El cripto no pasa por el libro, asi que
+// se comprueba aqui.
+//
+// Quien le envia desde afuera recibe lo mismo que con un codigo que no sirve:
+// no tiene por que saber que esa cuenta es la de revision.
+func (s *Service) exigirMismoCircuito(ctx context.Context, deQuien, aQuien string) error {
+	envia, err := s.repo.EsCuentaDeRevision(ctx, deQuien)
+	if err != nil {
+		return err
+	}
+	recibe, err := s.repo.EsCuentaDeRevision(ctx, aQuien)
+	if err != nil {
+		return err
+	}
+	switch {
+	case envia == recibe:
+		return nil
+	case envia:
+		return ledger.ErrCircuitoDeRevision
+	default:
+		return qrpayment.ErrQRInvalido
+	}
+}
+
 // exigirQueLaDemoNoSalga rechaza el envio de una cuenta de demostracion a una
 // que no lo es.
 //
@@ -62,9 +103,6 @@ func (s *Service) exigirComprasAbiertas(ctx context.Context, userID string) erro
 //
 // No depende de la pausa: lo que una cuenta de demostracion ya tiene se compro
 // igual sin respaldo, y seguiria sin tenerlo el dia que la pausa se levante.
-//
-// Igual que exigirComprasAbiertas, va DESPUES de reconocer el reintento: el
-// envio que ya se hizo se contesta, porque no mueve nada nuevo.
 func (s *Service) exigirQueLaDemoNoSalga(ctx context.Context, deQuien, aQuien string) error {
 	demo, err := s.repo.EsCuentaDemo(ctx, deQuien)
 	if err != nil || !demo {
@@ -89,4 +127,15 @@ func (r *Repository) EsCuentaDemo(ctx context.Context, userID string) (bool, err
 		return false, nil
 	}
 	return demo, err
+}
+
+// EsCuentaDeRevision dice si la cuenta es de las que usan las tiendas para
+// revisar la app. Una cuenta que no existe no lo es.
+func (r *Repository) EsCuentaDeRevision(ctx context.Context, userID string) (bool, error) {
+	var revision bool
+	err := r.db.QueryRow(ctx, `SELECT cuenta_revision FROM users WHERE id = $1`, userID).Scan(&revision)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	return revision, err
 }

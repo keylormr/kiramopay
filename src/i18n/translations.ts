@@ -133,6 +133,7 @@ export type TranslationKeys = {
   error: string;
   err_network: string;
   err_llave_reutilizada: string;
+  err_review_account: string;
   err_session_expired: string;
   err_session_unconfirmed: string;
   err_rate_limited: string;

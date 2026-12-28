@@ -146,7 +146,7 @@ func (s *Service) PreviewSend(ctx context.Context, userID string, req *SendReque
 		return nil, err
 	}
 	// La hoja de confirmacion no puede ofrecer un envio que despues se rechaza.
-	if err := s.exigirQueLaDemoNoSalga(ctx, userID, destino.UserID); err != nil {
+	if err := s.exigirDestinoPermitido(ctx, userID, destino.UserID); err != nil {
 		return nil, err
 	}
 	comision := comisionDe(req.Amount)
@@ -249,9 +249,9 @@ func (s *Service) Send(ctx context.Context, userID string, req *SendRequest) (*T
 		return previo, nil
 	}
 	// Recien aqui, con el reintento ya contestado: el envio que ya se hizo no
-	// mueve nada nuevo (ver exigirQueLaDemoNoSalga). Y antes del saldo, como la
+	// mueve nada nuevo (ver exigirDestinoPermitido). Y antes del saldo, como la
 	// pausa en Convert: a ese "no" no lo arregla tener mas saldo.
-	if err := s.exigirQueLaDemoNoSalga(ctx, userID, destino.UserID); err != nil {
+	if err := s.exigirDestinoPermitido(ctx, userID, destino.UserID); err != nil {
 		return nil, err
 	}
 	if errSaldo != nil {

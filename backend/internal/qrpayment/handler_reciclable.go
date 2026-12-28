@@ -87,6 +87,9 @@ func responderConocido(w http.ResponseWriter, err error) bool {
 		// nada se movio.
 		{ledger.ErrCuentaCerrada, "RECIPIENT_UNAVAILABLE", http.StatusUnprocessableEntity,
 			"the recipient account cannot receive money"},
+		// La cuenta con la que revisan las tiendas pago fuera de su circuito.
+		{ledger.ErrCircuitoDeRevision, "REVIEW_ACCOUNT_LIMITED", http.StatusForbidden,
+			ledger.ErrCircuitoDeRevision.Error()},
 		{transaction.ErrDailyLimitExceeded, "DAILY_LIMIT_EXCEEDED", http.StatusUnprocessableEntity,
 			transaction.ErrDailyLimitExceeded.Error()},
 		{transaction.ErrMonthlyLimitExceeded, "MONTHLY_LIMIT_EXCEEDED", http.StatusUnprocessableEntity,

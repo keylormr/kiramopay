@@ -72,6 +72,9 @@ export function mensajeDeErrorCripto(
     // que compro no tiene respaldo. A otra de demostracion si.
     case 'CRYPTO_DEMO_SEND_BLOCKED':
       return t('crypto_err_envio_demo_a_fuera');
+    // La cuenta con la que revisan las tiendas.
+    case 'REVIEW_ACCOUNT_LIMITED':
+      return t('err_review_account');
     // Los que nacen en el propio cliente.
     case 'NETWORK_ERROR':
       return t('err_network');

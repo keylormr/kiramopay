@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/kiramopay/backend/internal/ledger"
 	"github.com/kiramopay/backend/internal/middleware"
 	"github.com/kiramopay/backend/internal/user"
 )
@@ -73,10 +74,32 @@ func TestNombreParcial_NuncaDejaSalirElApellidoCompleto(t *testing.T) {
 	}
 }
 
+// mismoSiempre: entre dos personas comunes no hay nada que separar.
+func mismoSiempre(context.Context, string, string) error { return nil }
+
+// La cuenta con la que revisan las tiendas no averigua el nombre de nadie, y
+// nadie encuentra el suyo: en los dos sentidos es como un numero sin cuenta. Y
+// un fallo al averiguarlo no se contesta como "sin cuenta".
+func TestConsultarDestinatario_LaCuentaDeRevisionNoSeVe(t *testing.T) {
+	b := &buscadorFalso{u: &user.UserRecord{ID: "u2", FirstName: "Ana", LastName: "Mora", Status: "active"}}
+	for _, motivo := range []error{ledger.ErrCircuitoDeRevision, fmt.Errorf("%w: x", ledger.ErrCuentaCerrada)} {
+		got, err := consultarDestinatario(context.Background(), b,
+			func(context.Context, string, string) error { return motivo }, "u1", "88880000")
+		if err != nil || got.Registered || got.DisplayName != "" {
+			t.Errorf("con %v: got = %+v, err = %v; quiere no registrado", motivo, got, err)
+		}
+	}
+	_, err := consultarDestinatario(context.Background(), b,
+		func(context.Context, string, string) error { return errors.New("conexion perdida") }, "u1", "88880000")
+	if !errors.Is(err, ErrBuscarDestino) {
+		t.Errorf("err = %v, quiere ErrBuscarDestino", err)
+	}
+}
+
 func TestConsultarDestinatario_Registrado(t *testing.T) {
 	b := &buscadorFalso{u: &user.UserRecord{ID: "u2", FirstName: "Keilor", LastName: "Martinez Rodriguez", Status: "active"}}
 
-	got, err := consultarDestinatario(context.Background(), b, "u1", "8888-0000")
+	got, err := consultarDestinatario(context.Background(), b, mismoSiempre, "u1", "8888-0000")
 	if err != nil {
 		t.Fatalf("err = %v", err)
 	}
@@ -93,7 +116,7 @@ func TestConsultarDestinatario_Registrado(t *testing.T) {
 func TestConsultarDestinatario_NoRegistrado(t *testing.T) {
 	b := &buscadorFalso{err: fmt.Errorf("find user by phone: %w", pgx.ErrNoRows)}
 
-	got, err := consultarDestinatario(context.Background(), b, "u1", "88880000")
+	got, err := consultarDestinatario(context.Background(), b, mismoSiempre, "u1", "88880000")
 	if err != nil {
 		t.Fatalf("err = %v", err)
 	}
@@ -105,7 +128,7 @@ func TestConsultarDestinatario_NoRegistrado(t *testing.T) {
 func TestConsultarDestinatario_CuentaPorEliminarEsComoSinCuenta(t *testing.T) {
 	b := &buscadorFalso{u: &user.UserRecord{ID: "u2", FirstName: "Keilor", LastName: "Martinez", Status: "pending_deletion"}}
 
-	got, err := consultarDestinatario(context.Background(), b, "u1", "88880000")
+	got, err := consultarDestinatario(context.Background(), b, mismoSiempre, "u1", "88880000")
 	if err != nil {
 		t.Fatalf("err = %v", err)
 	}
@@ -117,7 +140,7 @@ func TestConsultarDestinatario_CuentaPorEliminarEsComoSinCuenta(t *testing.T) {
 func TestConsultarDestinatario_ElPropioNumeroSeRechaza(t *testing.T) {
 	b := &buscadorFalso{u: &user.UserRecord{ID: "u1", FirstName: "Keilor", LastName: "Martinez", Status: "active"}}
 
-	_, err := consultarDestinatario(context.Background(), b, "u1", "88880000")
+	_, err := consultarDestinatario(context.Background(), b, mismoSiempre, "u1", "88880000")
 	if !errors.Is(err, ErrSelfSend) {
 		t.Fatalf("err = %v, quiere ErrSelfSend", err)
 	}
@@ -126,7 +149,7 @@ func TestConsultarDestinatario_ElPropioNumeroSeRechaza(t *testing.T) {
 func TestConsultarDestinatario_FalloDeLaBaseNoDiceQueNoExiste(t *testing.T) {
 	b := &buscadorFalso{err: errors.New("conexion perdida")}
 
-	got, err := consultarDestinatario(context.Background(), b, "u1", "88880000")
+	got, err := consultarDestinatario(context.Background(), b, mismoSiempre, "u1", "88880000")
 	if !errors.Is(err, ErrBuscarDestino) {
 		t.Fatalf("err = %v, quiere ErrBuscarDestino", err)
 	}
@@ -139,7 +162,7 @@ func TestConsultarDestinatario_TelefonoInvalidoNoToca_LaBase(t *testing.T) {
 	b := &buscadorFalso{}
 
 	for _, tel := range []string{"21234567", "1234", "", "abcdefgh"} {
-		if _, err := consultarDestinatario(context.Background(), b, "u1", tel); !errors.Is(err, ErrInvalidPhone) {
+		if _, err := consultarDestinatario(context.Background(), b, mismoSiempre, "u1", tel); !errors.Is(err, ErrInvalidPhone) {
 			t.Errorf("%q: err = %v, quiere ErrInvalidPhone", tel, err)
 		}
 	}

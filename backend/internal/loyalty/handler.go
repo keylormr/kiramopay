@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/kiramopay/backend/internal/ledger"
 	"github.com/kiramopay/backend/internal/middleware"
 	"github.com/kiramopay/backend/pkg/response"
 )
@@ -56,21 +57,29 @@ func (h *Handler) RedeemReward(w http.ResponseWriter, r *http.Request) {
 
 	redemption, err := h.service.RedeemReward(r.Context(), userID, &req)
 	if err != nil {
-		switch {
-		// Cada rechazo con su propio codigo: la pantalla tiene que poder decir
-		// "no hay fondos de promociones ahora" en vez de un fallo generico.
-		case errors.Is(err, ErrSinFondosPromocion):
-			response.Error(w, http.StatusConflict, "LOYALTY_SIN_FONDOS", err.Error())
-		case errors.Is(err, ErrPremioSinEntrega):
-			response.Error(w, http.StatusConflict, "LOYALTY_SIN_ENTREGA", err.Error())
-		case errors.Is(err, ErrSinExistencias):
-			response.Error(w, http.StatusConflict, "LOYALTY_SIN_EXISTENCIAS", err.Error())
-		default:
-			response.Error(w, http.StatusBadRequest, "REDEEM_FAILED", err.Error())
-		}
+		estado, codigo, mensaje := respuestaDelCanje(err)
+		response.Error(w, estado, codigo, mensaje)
 		return
 	}
 	response.JSON(w, http.StatusCreated, redemption)
+}
+
+// respuestaDelCanje traduce el error de canjear. Cada rechazo con su propio
+// codigo: la pantalla tiene que poder decir "no hay fondos de promociones ahora"
+// en vez de un fallo generico.
+func respuestaDelCanje(err error) (int, string, string) {
+	switch {
+	case errors.Is(err, ErrSinFondosPromocion):
+		return http.StatusConflict, "LOYALTY_SIN_FONDOS", err.Error()
+	case errors.Is(err, ErrPremioSinEntrega):
+		return http.StatusConflict, "LOYALTY_SIN_ENTREGA", err.Error()
+	case errors.Is(err, ErrSinExistencias):
+		return http.StatusConflict, "LOYALTY_SIN_EXISTENCIAS", err.Error()
+	case errors.Is(err, ledger.ErrCircuitoDeRevision):
+		return http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED", ledger.ErrCircuitoDeRevision.Error()
+	default:
+		return http.StatusBadRequest, "REDEEM_FAILED", err.Error()
+	}
 }
 
 // Promociones responde GET /api/v1/admin/promociones: el saldo del fondo del

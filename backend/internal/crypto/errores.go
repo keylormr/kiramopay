@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/kiramopay/backend/internal/ledger"
 	"github.com/kiramopay/backend/internal/qrpayment"
 	"github.com/kiramopay/backend/internal/transaction"
 	"github.com/kiramopay/backend/pkg/response"
@@ -142,6 +143,11 @@ func rechazoConocido(err error) (rechazo, bool) {
 	case errors.Is(err, ErrEnvioDeDemoAFuera):
 		return rechazo{http.StatusForbidden, "CRYPTO_DEMO_SEND_BLOCKED",
 			ErrEnvioDeDemoAFuera.Error()}, true
+	// La cuenta con la que revisan las tiendas: ni compra con dinero de prueba
+	// ni le envia a quien esta fuera de su circuito.
+	case errors.Is(err, ledger.ErrCircuitoDeRevision):
+		return rechazo{http.StatusForbidden, "REVIEW_ACCOUNT_LIMITED",
+			ledger.ErrCircuitoDeRevision.Error()}, true
 	// Mismo codigo que la llave reusada del libro: para la pantalla es el mismo
 	// caso —esa llave ya se gasto en otra cosa— y se resuelve igual.
 	case errors.Is(err, ErrLlaveDeOtroEnvio):

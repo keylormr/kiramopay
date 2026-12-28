@@ -50,6 +50,7 @@ const zhCn: TranslationKeys = {
   error: '错误',
   err_network: '无法连接到 KiramoPay。请检查网络连接后重试。',
   err_llave_reutilizada: '该操作已以不同信息完成。请先查看交易记录再重试。',
+  err_review_account: '这是带有测试资金的审核账户：只能与测试联系人和测试商家交易，且无法更改个人资料和密码。',
   err_session_expired: '会话已过期，请重新登录。',
   err_session_unconfirmed: '无法确认会话状态。请检查网络连接，稍后重试。',
   err_rate_limited: '请求过于频繁。请稍候再试。',
