@@ -40,6 +40,15 @@ queda bloqueada y sus sesiones se cierran. Para cambiar la contraseña se cambia
 valor y se despliega: la anterior deja de servir. Si se cambia, hay que actualizarla
 también en las dos tiendas.
 
+**Antes de volver a una versión de la API anterior a esta cuenta**, apagarla, desplegar y
+comprobar que ya no entra; solo después, volver atrás. Lo que encierra el dinero de
+prueba está en el programa y no en la base: una versión anterior la dejaría entrar con su
+contraseña y mover ese dinero hacia cuentas de verdad.
+
+Apagarla cierra su entrada, pero `Test Contact` y `Test Store` siguen existiendo. Mientras
+corra una versión anterior, los dos aceptarían el pago de cualquier persona, y habría que
+devolvérselo a mano.
+
 ## Qué es y qué no puede hacer
 
 - Entra siempre con contraseña, como cualquier persona. No es una cuenta de
@@ -52,7 +61,8 @@ también en las dos tiendas.
   sentidos. Lo decide el libro contable en cada asiento, no cada pantalla. Hacia
   cualquier otra cuenta, comercio o servicio, el servidor responde
   `REVIEW_ACCOUNT_LIMITED`; para las demás personas, su teléfono es un número sin
-  cuenta, y ella tampoco ve el nombre de nadie.
+  cuenta, y ella tampoco encuentra a nadie por su teléfono. Un código QR sí muestra a
+  quién se le paga, igual que a cualquiera que lo escanee; pagarlo es lo que se rechaza.
 - No cambia su contraseña ni su perfil: la usan varias personas y la siguiente no
   podría entrar.
 - Ve lo mismo que cualquiera, también lo que está en pausa: comprar cripto, los
@@ -96,7 +106,7 @@ SIGNING IN
 Use the username and password provided above. No one-time code or two-step verification is needed, and the account works from any location. On the sign-in screen, type the username in "Username, ID, email or phone", then the password. If the app offers biometric sign-in, tap "Not now".
 
 TEST MONEY
-The account holds 80,000 CRC (Costa Rican colones) and 100 USD of test money with no real value. It can only move between this account, our test contact and our test store. Sending it anywhere else shows a message saying this is a review account.
+The account holds 80,000 CRC (Costa Rican colones) and 100 USD of test money with no real value. It can only move between this account, our test contact and our test store. It cannot be sent anywhere else. Depending on the screen, you will see that the phone number has no KiramoPay account (this is what the SINPE tab shows) or a message saying this is a review account.
 
 WHAT YOU CAN TRY
 1. Send money: SINPE tab, phone 8000-0092 (Test Contact), any amount up to the balance.
@@ -105,12 +115,12 @@ WHAT YOU CAN TRY
    US dollars: https://kiramopay.com/review/test-store-usd.png
    You can also use "Or enter the code manually" with this text:
    KP:merchant_dynamic:7e570001:0:CRC:i7e57c0de0000000000000001
-3. Split a bill: Home, Split, with phone 8000-0092.
+3. Split a bill: Home, Split. For the participant, enter both the name (Test Contact) and the phone (8000-0092).
 4. Protected payment (escrow): Profile, Protected payments, New agreement, seller phone 8000-0092. Then tap Fund and Release to seller.
 5. Savings goals: Home, Goals.
 
 DELETING THE ACCOUNT
-Profile, Security, Delete my account. As with any wallet, the balance must be zero first: withdraw any goal, send all the colones to 8000-0092 and pay all the dollars to the US dollar code above. You can then complete the request: type the confirmation word and the password, enter an email address for the written reply, and accept the 30-day term.
+Profile, Security, Delete my account. As with any wallet, nothing can be pending and the balance must be zero first: in Protected payments, tap Release to seller or Cancel agreement on any open agreement; then withdraw any goal, send all the colones to 8000-0092 and pay all the dollars to the US dollar code above. You can then complete the request: type the confirmation word and the password, enter an email address for the written reply, and accept the 30-day term.
 
 GOOD TO KNOW
 - Buying crypto, bill payments and mobile top-ups are not available yet, and the app says so on those screens.
