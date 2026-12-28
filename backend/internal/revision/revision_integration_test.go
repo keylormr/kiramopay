@@ -817,18 +817,7 @@ func TestReponer_NoTocaNadaConAlguienAdentro(t *testing.T) {
 func TestEliminarLaCuenta_SePuedeProbarYSeRestaura(t *testing.T) {
 	m, s := encendido(t)
 	ctx := context.Background()
-	if err := m.enviar(CuentaID, telefonoDeContacto, objetivoCRC); err != nil {
-		t.Fatalf("vaciar los colones: %v", err)
-	}
-	if err := m.pagarQR(CuentaID, QRDelComercioUSD, objetivoUSD); err != nil {
-		t.Fatalf("vaciar los dolares: %v", err)
-	}
-	const correo = "reviewer@example.com"
-	if _, err := m.elimina.EliminarMiCuenta(ctx, CuentaID, accountdeletion.Confirmacion{
-		Password: contrasenaDePrueba, AceptaPlazo: true, CorreoParaRespuesta: correo, ConfirmacionCorreo: correo,
-	}); err != nil {
-		t.Fatalf("pedir la eliminacion: %v", err)
-	}
+	m.pedirEliminacion(t)
 	if err := m.entrar(usuarioDePrueba, contrasenaDePrueba); err == nil {
 		t.Fatal("entro como si no hubiera pedido la eliminacion")
 	}
